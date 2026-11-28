@@ -153,3 +153,348 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* GIM request card + structured delivery patch · 2026-11-29 */
+(function(){
+'use strict';
+if(window.__ccGimRequestUiV3)return;
+window.__ccGimRequestUiV3=true;
+
+const $=id=>document.getElementById(id);
+let db=null,decorateTimer=null,lastDetailJobId=null;
+
+function toast(message,type='err'){
+  try{if(typeof window.ccToast==='function'){window.ccToast(message,type,4500);return}}catch(_){}
+  window.alert(message);
+}
+function installStyle(){
+  if($('ccGimRequestUiStyle'))return;
+  const s=document.createElement('style');
+  s.id='ccGimRequestUiStyle';
+  s.textContent=`
+  #view-community .cc-gim-request-card{
+    border-width:2px!important;
+    border-style:solid!important;
+    border-radius:22px!important;
+    overflow:hidden;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  #view-community .cc-gim-request-card.cc-gim-community{
+    border-color:#4b9ccc!important;
+    box-shadow:0 8px 26px rgba(49,124,169,.10)!important;
+  }
+  #view-community .cc-gim-request-card.cc-gim-expert{
+    border-color:#d3a33b!important;
+    box-shadow:0 8px 26px rgba(170,122,25,.11)!important;
+  }
+  #view-community .cc-gim-request-card.cc-gim-community:before,
+  #view-community .cc-gim-request-card.cc-gim-expert:before{
+    content:'';
+    display:block;
+    height:5px;
+    margin:-1px -1px 0;
+  }
+  #view-community .cc-gim-request-card.cc-gim-community:before{background:#4b9ccc}
+  #view-community .cc-gim-request-card.cc-gim-expert:before{background:#d3a33b}
+  #view-community .cc-gim-request-card [data-cc-gim-comment-control="1"]{display:none!important}
+
+  #ccjobsStructuredGtipFields{
+    display:grid;
+    grid-template-columns:minmax(180px,.7fr) minmax(260px,1.3fr);
+    gap:10px;
+    margin:13px 0 10px;
+    padding:13px;
+    border:1px solid #cddfea;
+    background:#f6fafc;
+    border-radius:13px;
+  }
+  #ccjobsStructuredGtipFields[hidden]{display:none!important}
+  #ccjobsStructuredGtipFields label{display:grid;gap:5px;font-size:10px;font-weight:900;color:#36566b}
+  #ccjobsStructuredGtipFields label span{display:flex;align-items:center;gap:4px}
+  #ccjobsStructuredGtipFields em{font-style:normal;color:#c7434d}
+  #ccjobsStructuredGtipFields input,
+  #ccjobsStructuredGtipFields textarea{
+    width:100%;box-sizing:border-box;border:1px solid #cbdbe5;border-radius:9px;background:#fff;
+    padding:10px 11px;font:inherit;font-size:12px;color:#28465a;outline:none;
+  }
+  #ccjobsStructuredGtipFields textarea{min-height:78px;resize:vertical}
+  #ccjobsStructuredGtipFields input:focus,
+  #ccjobsStructuredGtipFields textarea:focus{border-color:#4c8fb8;box-shadow:0 0 0 3px rgba(76,143,184,.10)}
+  #ccjobsStructuredGtipFields .cc-gim-invalid{border-color:#d05760!important;box-shadow:0 0 0 3px rgba(208,87,96,.10)!important}
+
+  #ccqSimGrossKg.ccq-invalid{border-color:#d85b64!important;box-shadow:0 0 0 3px #d85b6412!important}
+  @media(min-width:761px){
+    #ccqSimulationFields .ccq-sim-grid-three{grid-template-columns:1.15fr .8fr .8fr 1fr!important}
+  }
+  @media(max-width:760px){
+    #ccjobsStructuredGtipFields{grid-template-columns:1fr}
+  }`;
+  document.head.appendChild(s);
+}
+
+function ensureSimulationGrossKg(){
+  const quantity=$('ccqSimQuantity');
+  if(!quantity)return;
+  quantity.placeholder='Örn. 1.250 adet';
+  quantity.setAttribute('required','required');
+  let gross=$('ccqSimGrossKg');
+  if(!gross){
+    const field=document.createElement('div');
+    field.className='ccq-sim-field';
+    field.id='ccqSimGrossKgField';
+    field.innerHTML='<label>Brüt KG <em>*</em></label><input id="ccqSimGrossKg" inputmode="decimal" maxlength="80" required placeholder="Örn. 500 kg">';
+    const quantityField=quantity.closest('.ccq-sim-field');
+    if(quantityField?.parentElement) quantityField.insertAdjacentElement('afterend',field);
+    gross=$('ccqSimGrossKg');
+  }
+  gross?.setAttribute('required','required');
+}
+
+function ensureGtipAnswerFields(){
+  const modal=$('ccjobsAnswerModal'),answer=$('ccjobsAnswerText');
+  if(!modal||!answer)return null;
+  let box=$('ccjobsStructuredGtipFields');
+  if(!box){
+    box=document.createElement('div');
+    box.id='ccjobsStructuredGtipFields';
+    box.hidden=true;
+    box.innerHTML=
+      '<label><span>Tespit Edilen GTİP <em>*</em></span><input id="ccjobsDetectedGtip" inputmode="numeric" maxlength="20" placeholder="Örn. 8504.40.95.90.00"></label>'+
+      '<label><span>Dayanak <em>*</em></span><textarea id="ccjobsGtipBasis" maxlength="2500" placeholder="İzahname, tarife pozisyonu metni, GYK/BTI, fasıl notu veya diğer dayanağı yazın."></textarea></label>';
+    answer.insertAdjacentElement('beforebegin',box);
+  }
+  return box;
+}
+function setGtipFieldsVisible(show){
+  const box=ensureGtipAnswerFields();
+  if(!box)return;
+  box.hidden=!show;
+  if(show){
+    const g=$('ccjobsDetectedGtip'),b=$('ccjobsGtipBasis');
+    if(g){g.value='';g.classList.remove('cc-gim-invalid')}
+    if(b){b.value='';b.classList.remove('cc-gim-invalid')}
+  }
+}
+
+async function getDb(){
+  if(db)return db;
+  try{db=await window.CC_AUTH?.getClient?.()}catch(_){}
+  return db;
+}
+async function installRpcPatch(){
+  const client=await getDb();
+  if(!client||client.__ccGimStructuredPatch)return;
+  const base=client.rpc.bind(client);
+  client.rpc=function(name,args,options){
+    if(name==='cc_question_create'&&args?.p_simulation){
+      ensureSimulationGrossKg();
+      const gross=$('ccqSimGrossKg')?.value?.trim()||'';
+      args={...args,p_simulation:{...args.p_simulation,gross_kg:gross}};
+    }
+    return base(name,args,options);
+  };
+  client.__ccGimStructuredPatch=true;
+}
+
+function postIds(){
+  const out=[];
+  document.querySelectorAll('#view-community [id^="ccxPost"]').forEach(el=>{
+    const m=String(el.id||'').match(/^ccxPost(\d+)$/);
+    if(m)out.push(Number(m[1]));
+  });
+  return [...new Set(out)].filter(Boolean);
+}
+function hideCommentControls(card){
+  if(!card)return;
+  const selectors=[
+    '[onclick*="toggleComments"]','[onclick*="addComment"]',
+    '[data-action*="comment"]','[data-cc-action*="comment"]'
+  ];
+  card.querySelectorAll(selectors.join(',')).forEach(el=>{
+    el.dataset.ccGimCommentControl='1';
+  });
+  card.querySelectorAll('button,a,[role="button"],span').forEach(el=>{
+    const t=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(!/\bYorum\b/i.test(t))return;
+    if(t.length>55)return;
+    const target=el.closest('button,a,[role="button"]')||el;
+    target.dataset.ccGimCommentControl='1';
+  });
+}
+async function decorateRequestCards(){
+  const ids=postIds();
+  if(!ids.length)return;
+  const client=await getDb();
+  if(!client)return;
+  const {data,error}=await client.rpc('cc_question_job_meta',{p_post_ids:ids});
+  if(error)return;
+  const seen=new Set();
+  for(const row of data||[]){
+    const id=Number(row.post_id||0),card=$('ccxPost'+id);
+    if(!card)continue;
+    seen.add(id);
+    card.classList.add('cc-gim-request-card');
+    card.classList.toggle('cc-gim-community',row.mode!=='expert');
+    card.classList.toggle('cc-gim-expert',row.mode==='expert');
+    card.dataset.ccGimMode=row.mode||'community';
+    hideCommentControls(card);
+  }
+  document.querySelectorAll('#view-community .cc-gim-request-card').forEach(card=>{
+    const m=String(card.id||'').match(/^ccxPost(\d+)$/);
+    if(m&&!seen.has(Number(m[1]))){
+      card.classList.remove('cc-gim-request-card','cc-gim-community','cc-gim-expert');
+      delete card.dataset.ccGimMode;
+    }
+  });
+}
+function scheduleDecorate(){
+  clearTimeout(decorateTimer);
+  decorateTimer=setTimeout(()=>{decorateTimer=null;decorateRequestCards().catch(()=>{})},120);
+}
+
+async function showStructuredFieldsForJob(id){
+  if(String(id).startsWith('demo:'))return;
+  const client=await getDb();
+  if(!client)return;
+  try{
+    const {data,error}=await client.rpc('cc_question_job_context',{p_job_id:Number(id)});
+    if(error)return;
+    const row=Array.isArray(data)?data[0]:data;
+    setGtipFieldsVisible(row?.topic==='GTİP Sor');
+  }catch(_){}
+}
+
+async function addGrossKgToDetail(jobId){
+  if(!jobId)return;
+  const client=await getDb();
+  if(!client)return;
+  try{
+    const {data,error}=await client.rpc('cc_question_simulation_data',{p_job_id:Number(jobId)});
+    if(error||!data?.gross_kg)return;
+    const grid=document.querySelector('#ccfmDetailSimulation .ccfm-sim-grid');
+    if(!grid||grid.querySelector('[data-cc-grosskg]'))return;
+    const cell=document.createElement('div');
+    cell.dataset.ccGrosskg='1';
+    cell.innerHTML='<small>Brüt KG</small><b></b>';
+    cell.querySelector('b').textContent=data.gross_kg;
+    grid.appendChild(cell);
+  }catch(_){}
+}
+
+function wrapCommunity(){
+  const c=window.CCCommunity;
+  if(!c||c.__ccGimUiWrapped)return false;
+
+  if(typeof c.openJobAnswer==='function'){
+    const base=c.openJobAnswer;
+    c.openJobAnswer=function(id){
+      const r=base.apply(this,arguments);
+      setTimeout(()=>showStructuredFieldsForJob(id),20);
+      return r;
+    };
+  }
+  if(typeof c.openDemoJobAnswer==='function'){
+    const base=c.openDemoJobAnswer;
+    c.openDemoJobAnswer=function(){
+      const r=base.apply(this,arguments);
+      setTimeout(()=>{
+        const q=($('ccjobsAnswerQuestion')?.textContent||'').toLocaleLowerCase('tr-TR');
+        setGtipFieldsVisible(/gtip|tarife|sınıflandır/.test(q));
+      },20);
+      return r;
+    };
+  }
+  if(typeof c.closeJobAnswer==='function'){
+    const base=c.closeJobAnswer;
+    c.closeJobAnswer=function(){setGtipFieldsVisible(false);return base.apply(this,arguments)};
+  }
+  if(typeof c.submitJobAnswer==='function'){
+    const base=c.submitJobAnswer;
+    c.submitJobAnswer=async function(){
+      const box=$('ccjobsStructuredGtipFields'),answer=$('ccjobsAnswerText');
+      if(box&&!box.hidden){
+        const g=$('ccjobsDetectedGtip'),b=$('ccjobsGtipBasis');
+        const gtip=(g?.value||'').replace(/\D/g,''),basis=(b?.value||'').trim(),body=(answer?.value||'').trim();
+        let bad=false;
+        if(gtip.length<4||gtip.length>12){g?.classList.add('cc-gim-invalid');bad=true}else g?.classList.remove('cc-gim-invalid');
+        if(basis.length<5){b?.classList.add('cc-gim-invalid');bad=true}else b?.classList.remove('cc-gim-invalid');
+        if(bad){toast('GTİP işini teslim etmek için Tespit Edilen GTİP ve Dayanak alanlarını doldurmalısın.');return}
+        if(!body){toast('Değerlendirme alanını doldurmalısın.');return}
+        const original=answer.value;
+        answer.value='Tespit Edilen GTİP: '+gtip+'\nDayanak: '+basis+'\n\nDeğerlendirme:\n'+body;
+        try{return await base.apply(this,arguments)}
+        finally{if(answer?.isConnected)answer.value=original}
+      }
+      return await base.apply(this,arguments);
+    };
+  }
+  if(typeof c.openAsk==='function'){
+    const base=c.openAsk;
+    c.openAsk=function(){
+      const r=base.apply(this,arguments);
+      setTimeout(()=>{ensureSimulationGrossKg();const x=$('ccqSimGrossKg');if(x)x.value=''},20);
+      return r;
+    };
+  }
+  if(typeof c.closeAsk==='function'){
+    const base=c.closeAsk;
+    c.closeAsk=function(){const x=$('ccqSimGrossKg');if(x)x.value='';return base.apply(this,arguments)};
+  }
+  if(typeof c.submitAsk==='function'){
+    const base=c.submitAsk;
+    c.submitAsk=async function(){
+      ensureSimulationGrossKg();
+      const sim=$('ccqSimulationFields'),gross=$('ccqSimGrossKg');
+      if(sim&&!sim.hidden){
+        const value=(gross?.value||'').trim();
+        if(!value){gross?.classList.add('ccq-invalid');toast('Zorunlu alanları tamamla: Brüt KG.');return}
+        gross?.classList.remove('ccq-invalid');
+      }
+      return await base.apply(this,arguments);
+    };
+  }
+  if(typeof c.openJobDetail==='function'){
+    const base=c.openJobDetail;
+    c.openJobDetail=function(id){
+      lastDetailJobId=Number(id)||null;
+      const r=base.apply(this,arguments);
+      setTimeout(()=>addGrossKgToDetail(lastDetailJobId),180);
+      return r;
+    };
+  }
+  c.__ccGimUiWrapped=true;
+  return true;
+}
+
+function init(){
+  installStyle();
+  ensureSimulationGrossKg();
+  ensureGtipAnswerFields();
+  installRpcPatch().catch(()=>{});
+  wrapCommunity();
+  scheduleDecorate();
+
+  const root=$('ccxOverlay')||$('view-community')||document.body;
+  const observer=new MutationObserver(records=>{
+    if(records.some(r=>r.addedNodes.length)){
+      ensureSimulationGrossKg();
+      wrapCommunity();
+      scheduleDecorate();
+      if(lastDetailJobId)setTimeout(()=>addGrossKgToDetail(lastDetailJobId),80);
+    }
+  });
+  observer.observe(root,{childList:true,subtree:true});
+
+  document.addEventListener('click',e=>{
+    const card=e.target?.closest?.('.cc-gim-request-card');
+    if(!card)return;
+    const control=e.target?.closest?.('[data-cc-gim-comment-control="1"],[onclick*="toggleComments"],[data-action*="comment"]');
+    if(control){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+
+  window.addEventListener('cc-authenticated',()=>{
+    db=null;installRpcPatch().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate()},100);
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
