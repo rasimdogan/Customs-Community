@@ -383,7 +383,8 @@ async function openEdit(jobId){
     if(audience)window.CCCommunity?.selectAskAudience?.(audience);
   }
 
-  $('ccqAskText').value=row.body||'';
+  $('ccqAskText').value=row.topic==='GTİP Sor'?'':(row.body||'');
+  if(row.topic==='GTİP Sor')window.CCGimProductForm?.fill(row.product_data||{description:row.body||''});
   const sim=row.simulation_data||{};
   if(row.topic==='İthalat–İhracat Simülasyonu'){
     const trade=document.querySelector('.ccq-trade-types button[data-trade-type="'+CSS.escape(sim.trade_type||'')+'"]');
@@ -417,9 +418,11 @@ async function submitEditFromAsk(){
   const mode=topic==='İthalat–İhracat Simülasyonu'
     ?'community'
     :(document.querySelector('.ccq-audience-options button.active')?.dataset.askMode||currentEdit.mode);
-  const sim=editSimulationPayload(topic);
-  if(!validateEditForm(topic,sim))return;
-  const body=$('ccqAskText')?.value.trim()||'';
+  const product=topic==='GTİP Sor'?window.CCGimProductForm?.read():null;
+  if(topic==='GTİP Sor'&&(!product||!window.CCGimProductForm.validate(product)))return;
+  const sim=topic==='GTİP Sor'?product:editSimulationPayload(topic);
+  if(topic!=='GTİP Sor'&&!validateEditForm(topic,sim))return;
+  const body=product?product.commercial_name:($('ccqAskText')?.value.trim()||'');
   const btn=$('ccqAskSend'),old=btn?.innerHTML||'';
   if(btn){btn.disabled=true;btn.textContent='Kaydediliyor…'}
   const jobId=Number(currentEdit.job_id),newFiles=[...editNewFiles];
@@ -508,7 +511,7 @@ async function patchRpc(){
   if(!c||c.__ccGimGrossRpcPatch)return;
   const rpc=c.rpc.bind(c);
   c.rpc=function(name,args,options){
-    if(name==='cc_question_create'&&args?.p_simulation){
+    if(name==='cc_question_create'&&args?.p_topic==='İthalat–İhracat Simülasyonu'&&args?.p_simulation){
       ensureGrossKg();
       args={...args,p_simulation:{...args.p_simulation,gross_kg:$('ccqSimGrossKg')?.value.trim()||''}};
     }
