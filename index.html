@@ -5999,8 +5999,11 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
     <button id="ccxTabClasses" type="button" onclick="CCClassDemo.open()">Sınıflar</button>
    </div></div>
   </nav>
+  <div class="ccx-header-notif-bridge" aria-label="Bildirim merkezi">
+   <button id="ccxNotifBtn" class="ccx-notif-btn gmt-bell" type="button" onclick="CCCommunity.openNotifications()" aria-label="Bildirimler" title="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="ccxNotifDot" class="ccx-notif-dot"></span></button>
+  </div>
   <div class="cc94-nav-shortcuts gmt-actions">
-   <button id="ccxNotifBtn" class="ccx-notif-btn gmt-bell" type="button" onclick="CCCommunity.openNotifications()" aria-label="Bildirimler" title="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="ccxNotifDot" class="ccx-notif-dot"></span></button><div class="ccx-library-frame cc-question-pool-frame"><button id="ccxTabJobs" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCommunity.openJobs()">İş Pazarı</button></div>
+   <div class="ccx-library-frame cc-question-pool-frame"><button id="ccxTabJobs" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCommunity.openJobs()">İş Pazarı</button></div>
    <div class="ccx-library-frame"><button id="ccxTabCards" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCards.openLibrary()">Kart Kütüphanesi</button></div>
    <div class="ccx-library-frame cc94-education-frame"><button id="cc94TabEducation" class="ccx-card-library-entry gmt-btn gmt-btn--ghost" type="button" onclick="CC_OPEN_EDUCATION_HOME(event)">Eğitim Alanı</button></div>
   </div>
@@ -10948,6 +10951,32 @@ window.CC_ACCOUNT_UI={
 #ccClassDemo header.gmt-header .gmt-actions [data-gmt-source-id="ccxTabCards"].ccx-card-library-entry:hover,
 #ccClassDemo header.gmt-header .gmt-actions [data-gmt-source-id="cc94TabEducation"].ccx-card-library-entry:hover{
  background:#2f6690!important;background-image:none!important;color:#fff!important;border-color:#2f6690!important;
+}
+
+/* V104.13 · Bildirim düğmesi Sınıflar ↔ İş Pazarı arasında dengeli hizalama */
+#ccxOverlay header.gmt-header>.gmt-bar{gap:0!important}
+#ccxOverlay header.gmt-header nav.gmt-nav{flex:0 1 auto!important}
+#ccxOverlay header.gmt-header .ccx-header-notif-bridge{
+ display:flex!important;flex:0 0 64px!important;align-items:center!important;justify-content:center!important;
+ align-self:center!important;width:64px!important;min-width:64px!important;height:40px!important;margin:0!important;padding:0!important
+}
+#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell{
+ display:grid!important;position:relative!important;place-items:center!important;
+ width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;
+ margin:0!important;padding:0!important;background:#fff!important;border:1px solid var(--gmt-line)!important;
+ border-radius:10px!important;color:var(--gmt-muted)!important;box-shadow:none!important;font-size:0!important
+}
+#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell:hover{background:#f1f5f9!important}
+#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell svg{width:20px!important;height:20px!important}
+#ccxOverlay header.gmt-header .gmt-actions{margin-left:0!important;gap:10px!important}
+@media(max-width:1180px){
+ #ccxOverlay header.gmt-header .ccx-header-notif-bridge{flex-basis:52px!important;width:52px!important;min-width:52px!important}
+}
+@media(max-width:720px){
+ #ccxOverlay header.gmt-header .ccx-header-notif-bridge{
+  order:2!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;margin-left:auto!important
+ }
+ #ccxOverlay header.gmt-header .gmt-actions{order:2!important;margin-left:0!important}
 }
 </style><script id="gmt-class-shared-header-v10409">
 (function(){
