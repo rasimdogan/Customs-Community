@@ -458,7 +458,26 @@ function wrapCommunity(){
     c.openJobDetail=function(id){
       lastDetailJobId=Number(id)||null;
       const r=base.apply(this,arguments);
-      setTimeout(()=>addGrossKgToDetail(lastDetailJobId),180);
+      setTimeout(()=>{
+        addGrossKgToDetail(lastDetailJobId);
+        const primary=$('ccfmDetailPrimary');
+        if(primary&&/İşi Yönet/i.test(primary.textContent||'')){
+          primary.disabled=false;
+          primary.removeAttribute('disabled');
+          primary.style.pointerEvents='auto';
+          primary.onclick=async()=>{
+            try{c.closeJobDetail?.()}catch(_){}
+            const givenBtn=document.querySelector('.ccfm-tabs [data-jobview="given"],[data-jobview="given"]');
+            if(typeof c.setJobsView==='function'){
+              await c.setJobsView('given',givenBtn||null);
+              setTimeout(()=>{
+                const list=$('ccjobsList');
+                if(list)list.scrollIntoView({behavior:'smooth',block:'start'});
+              },120);
+            }
+          };
+        }
+      },180);
       return r;
     };
   }
