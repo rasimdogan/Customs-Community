@@ -227,6 +227,7 @@ function resetEditControls(){
     b.disabled=false;b.style.opacity='';b.removeAttribute('title');
   });
   const del=$('ccGimDeleteJobBtn');if(del)del.remove();
+  const send=$('ccqAskSend');if(send){send.disabled=false;send.innerHTML='<span>➤</span> İşi Oluştur'}
   const input=$('ccqAskFiles');
   if(input&&editOriginalFileHandler){input.onchange=editOriginalFileHandler}
   editOriginalFileHandler=null;
@@ -425,7 +426,7 @@ async function submitEditFromAsk(){
     try{await window.CCCommunity?.refreshTokenBalance?.()}catch(_){}
     scheduleDecorate();
   }catch(e){toast(e.message||'İş güncellenemedi.','err')}
-  finally{if(btn?.isConnected){btn.disabled=false;btn.innerHTML=old}}
+  finally{if(btn?.isConnected){btn.disabled=false;if(currentEdit)btn.innerHTML=old}}
 }
 async function deleteCurrentJob(){
   if(!currentEdit)return;
