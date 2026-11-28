@@ -10,6 +10,7 @@ const uid=()=>window.CC_AUTH?.getSession?.()?.user?.id||'';
 let db=null,observer=null,decorateTimer=null,currentEdit=null,wrapped=false,editLaunching=false,editNewFiles=[],editExistingFiles=[],editOriginalFileHandler=null;
 
 function toast(message,type='info'){
+  if(typeof window.ccGimTopToast==='function'){window.ccGimTopToast(message,type);return}
   try{if(typeof window.ccToast==='function'){window.ccToast(message,type,4500);return}}catch(_){}
   window.alert(message);
 }
@@ -19,6 +20,16 @@ async function client(){
   return db;
 }
 
+function installTopToast(){
+  if(window.ccGimTopToast)return;
+  let timer;
+  window.ccGimTopToast=function(message,type='info'){
+    let el=document.getElementById('ccGimTopToast');
+    if(!el){el=document.createElement('div');el.id='ccGimTopToast';el.setAttribute('role','alert');document.body.appendChild(el)}
+    Object.assign(el.style,{position:'fixed',top:'max(16px, env(safe-area-inset-top))',left:'50%',transform:'translateX(-50%)',zIndex:'2147483647',maxWidth:'min(90vw, 580px)',width:'max-content',padding:'12px 18px',borderRadius:'10px',background:type==='err'?'#a82f3b':type==='ok'?'#256b47':'#254b69',color:'#fff',fontSize:'15px',fontWeight:'600',boxShadow:'0 6px 24px #0004',whiteSpace:'normal',pointerEvents:'none',display:'block'});
+    el.textContent=String(message);clearTimeout(timer);timer=setTimeout(()=>{el.style.display='none'},4500);
+  };
+}
 function installStyles(){
   if($('ccGimUi20261129Style'))return;
   const s=document.createElement('style');
@@ -515,7 +526,7 @@ async function patchRpc(){
   if(!c||c.__ccGimGrossRpcPatch)return;
   const rpc=c.rpc.bind(c);
   c.rpc=function(name,args,options){
-    if(name==='cc_question_create'&&args?.p_topic==='İthalat–İhracat Simülasyonu'&&args?.p_simulation){
+    if(name==='cc_question_create'&&args?.p_simulation){
       ensureGrossKg();
       args={...args,p_simulation:{...args.p_simulation,gross_kg:$('ccqSimGrossKg')?.value.trim()||''}};
     }
@@ -732,7 +743,7 @@ function wrapCommunity(){
     c.openAsk=function(){
       if(!editLaunching&&currentEdit)cleanupEditState();
       const r=base.apply(this,arguments);
-      setTimeout(()=>{ensureGrossKg();if(!currentEdit&&$('ccqSimGrossKg'))$('ccqSimGrossKg').value=''},20);
+      ensureGrossKg();
       return r;
     };
   }
@@ -757,7 +768,9 @@ function wrapCommunity(){
         return;
       }
       gross?.classList.remove('ccq-invalid');
-      return await base.apply(this,arguments);
+      const previous=window.__ccGimGrossSubmitting;
+      window.__ccGimGrossSubmitting=String(gross?.value||'').trim();
+      try{await patchRpc();return await base.apply(this,arguments)}finally{window.__ccGimGrossSubmitting=previous}
     };
   }
   if(typeof c.loadFeed==='function'){
@@ -784,7 +797,7 @@ function observe(){
 }
 
 function init(){
-  installStyles();ensureGrossKg();ensureGtipFields();
+  installTopToast();installStyles();ensureGrossKg();ensureGtipFields();
   patchRpc().catch(()=>{});
   wrapCommunity();observe();scheduleDecorate();
   window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate()},80)});
