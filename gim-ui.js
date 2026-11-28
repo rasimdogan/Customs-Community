@@ -122,6 +122,16 @@ function installStyles(){
   #ccGimEditCancel{border:1px solid #cad9e2;background:#fff;color:#476477}
   #ccGimEditSave{border:0;background:#347da7;color:#fff}
   #ccGimEditSimulation[hidden]{display:none!important}
+  #ccGimDelivery{margin:15px 0;padding:15px;border:1px solid #cfe2d5;border-radius:14px;background:#f2faf5}
+  #ccGimDelivery[hidden]{display:none!important}
+  #ccGimDelivery .cc-gim-delivery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  #ccGimDelivery .cc-gim-delivery-head b{font-size:13px;color:#2d6341}
+  #ccGimDelivery .cc-gim-delivery-head small{font-size:9.5px;color:#6e8978}
+  #ccGimDelivery .cc-gim-delivery-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:9px}
+  #ccGimDelivery .cc-gim-delivery-cell{background:#fff;border:1px solid #d9e9de;border-radius:10px;padding:10px}
+  #ccGimDelivery .cc-gim-delivery-cell.full{grid-column:1/-1}
+  #ccGimDelivery .cc-gim-delivery-cell small{display:block;font-size:9px;font-weight:850;color:#779083;margin-bottom:4px}
+  #ccGimDelivery .cc-gim-delivery-cell b,#ccGimDelivery .cc-gim-delivery-cell p{font-size:11.5px;line-height:1.55;color:#315440;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   #ccGimEditSimulation{margin-top:14px;padding:14px;border:1px solid #d4e2ea;border-radius:13px;background:#f8fbfd}
   #ccGimEditSimulation h4{margin:0 0 4px;font-size:14px}
   #ccGimEditSimulation>small{font-size:10px;color:#78909e}
@@ -412,6 +422,45 @@ async function appendGrossToDetail(jobId){
     grid.appendChild(div);
   }catch(_){}
 }
+async function showDelivery(jobId,row){
+  const c=await client();if(!c)return;
+  let host=$('ccGimDelivery');
+  if(!host){
+    host=document.createElement('section');
+    host.id='ccGimDelivery';host.hidden=true;
+    const anchor=document.querySelector('#ccjobsDetailModal .ccfm-detail-trust');
+    if(anchor)anchor.insertAdjacentElement('beforebegin',host);
+  }
+  if(!host)return;
+  host.hidden=true;host.innerHTML='';
+  try{
+    const {data,error}=await c.rpc('cc_question_job_delivery',{p_job_id:Number(jobId)});
+    if(error)return;
+    const d=Array.isArray(data)?data[0]:data;
+    if(!d)return;
+    const head=document.createElement('div');head.className='cc-gim-delivery-head';
+    const title=document.createElement('b');title.textContent='✓ Teslim Sonucu';
+    const who=document.createElement('small');who.textContent=d.responder_name?'Yanıtlayan: '+d.responder_name:'Yanıt teslim edildi';
+    head.append(title,who);host.appendChild(head);
+    const grid=document.createElement('div');grid.className='cc-gim-delivery-grid';
+    const add=(label,value,full=false)=>{
+      if(!value)return;
+      const cell=document.createElement('div');cell.className='cc-gim-delivery-cell'+(full?' full':'');
+      const l=document.createElement('small');l.textContent=label;
+      const v=document.createElement(label==='Değerlendirme'?'p':'b');v.textContent=value;
+      cell.append(l,v);grid.appendChild(cell);
+    };
+    if(row?.topic==='GTİP Sor'){
+      add('Tespit Edilen GTİP',d.detected_gtip||'—');
+      add('Dayanak',d.basis||'—');
+      add('Değerlendirme',d.answer_body||'—',true);
+    }else{
+      add('Değerlendirme',d.answer_body||'—',true);
+    }
+    host.appendChild(grid);host.hidden=false;
+  }catch(_){}
+}
+
 async function fixDetailPrimary(jobId){
   const c=await client();if(!c)return;
   try{
@@ -420,6 +469,8 @@ async function fixDetailPrimary(jobId){
     const row=Array.isArray(data)?data[0]:data;
     if(!row)return;
     if(row.topic==='İthalat–İhracat Simülasyonu')setTimeout(()=>appendGrossToDetail(jobId),80);
+    if(row.solved)setTimeout(()=>showDelivery(jobId,row),70);
+    else{const delivery=$('ccGimDelivery');if(delivery){delivery.hidden=true;delivery.innerHTML=''}}
     if(!row.is_owner)return;
     const p=$('ccfmDetailPrimary');if(!p)return;
     p.disabled=!!row.solved;
