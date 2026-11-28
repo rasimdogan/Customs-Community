@@ -6173,6 +6173,8 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
     <div class="ccx-field"><label>Ad Soyad <span class="required">*</span></label><input id="ccxProfName" maxlength="80" autocomplete="name" required></div>
     <div class="ccx-field"><label>Kullanıcı adı</label><input id="ccxProfUsername" disabled></div>
     <div class="ccx-field"><label>E-posta <span class="required">*</span></label><input id="ccxProfEmail" type="email" maxlength="160" required></div>
+    <div class="ccx-field"><label>Mesleki unvan</label><select id="ccxProfTitle"><option value="practitioner">Uygulayıcı</option><option value="expert">Uzman</option></select><small class="ccx-identity-help">Üyelik paketinizden bağımsızdır. Profilinizde paket seviyenizle birlikte gösterilir.</small></div>
+    <div id="ccxIdentityPreview" class="ccx-identity-preview">Bronze Üye · Uygulayıcı</div>
     <div class="ccx-field"><label>Kısa biyografi</label><textarea id="ccxProfBio" maxlength="240" placeholder="Kendiniz hakkında kısa bir bilgi…"></textarea></div>
     <label class="ccx-privacy-switch"><input id="ccxLibraryPublic" type="checkbox"><span><b>Kütüphanemi herkese göster</b><small>Açık olduğunda profilinizi ziyaret eden kullanıcılar kütüphanenizdeki herkese açık kartları görebilir.</small></span></label>
    </div>
@@ -7058,9 +7060,12 @@ window.CCCommunity=(()=>{
   box.innerHTML=rows.length?peopleHTML(rows,{onlineTitle:true}):'<div class="ccx-side-note" style="margin-top:8px">Şu anda çevrimiçi başka kullanıcı görünmüyor. İsimle arama yapabilirsin.</div>'
  }
 
+ function membershipTierName(plan){return plan==='tariff'?'Gold':plan==='cards'?'Silver':'Bronze'}
+ function professionalTitleName(title){return title==='expert'?'Uzman':'Uygulayıcı'}
+ function identityLabel(plan,title){return membershipTierName(plan)+' Üye · '+professionalTitleName(title)}
  function renderMy(){
   if(!my)return;
-  let mini=$('ccxMyMini');if(mini){const admin=window.CC_AUTH?.getProfile?.()?.role==='admin';mini.innerHTML=avatar(my.avatar_url,my.display_name,my.username)+`<div><b>${esc(my.display_name||my.username)}</b><small>@${esc(my.username||'kullanici')}</small>${admin?'<span class="cc-safe-admin-tag">Yönetici</span>':''}</div>`;}
+  let mini=$('ccxMyMini');if(mini){const admin=window.CC_AUTH?.getProfile?.()?.role==='admin';mini.innerHTML=avatar(my.avatar_url,my.display_name,my.username)+`<div><b>${esc(my.display_name||my.username)}</b><small>@${esc(my.username||'kullanici')}</small><span class="cc-professional-identity">${esc(identityLabel(my.membership_plan,my.professional_title))}</span>${admin?'<span class="cc-safe-admin-tag">Yönetici</span>':''}</div>`;}
   let av=$('ccxComposerAvatar');if(av)av.outerHTML=avatar(my.avatar_url,my.display_name,my.username,'ccx-avatar').replace('class="ccx-avatar"','id="ccxComposerAvatar" class="ccx-avatar"');
   window.CC_MEMBERSHIP?.decorateOwn?.();
   let boxes=$('ccxMyStats')?.querySelectorAll('strong');if(boxes?.length===3){boxes[0].textContent=stats.posts||0;boxes[1].textContent=stats.followers||0;boxes[2].textContent=stats.following||0}
@@ -7112,6 +7117,7 @@ window.CCCommunity=(()=>{
    }
   }
   my=j.profile;
+  try{const ir=await sb.rpc('cc_public_identity',{p_target:currentUser}),ii=Array.isArray(ir.data)?ir.data[0]:ir.data;if(!ir.error&&ii)Object.assign(my,{membership_plan:ii.membership_plan||'free',professional_title:ii.professional_title||'practitioner'})}catch{}
   if(j.stats)stats=j.stats;
   profileComplete=j.cached_only?null:(emailOK(my.email)&&ccFullNameOK(my.display_name));
   renderProfileGate();renderMy();
@@ -7252,7 +7258,7 @@ window.CCCommunity=(()=>{
  function removeJobPickedFile(kind,index){if(kind==='answer')answerFiles.splice(index,1);else questionFiles.splice(index,1);renderPickedFiles(kind)}
  async function uploadJobFiles(jobId,commentId,role,files){let failures=[];for(const file of files){let safe=(file.name||'dosya').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-120),path=uid()+'/'+jobId+'/'+role+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2))+'_'+safe;let up=await sb.storage.from('question-files').upload(path,file,{contentType:file.type,upsert:false});if(up.error){failures.push(file.name);continue}let reg=await sb.rpc('cc_question_attachment_add',{p_job_id:jobId,p_comment_id:commentId||null,p_role:role,p_storage_path:path,p_file_name:file.name,p_mime_type:file.type,p_file_size:file.size});if(reg.error){failures.push(file.name);try{await sb.storage.from('question-files').remove([path])}catch{}}}return failures}
  async function refreshTokenBalance(){if(!sb)return 0;let {data}=await sb.rpc('cc_token_balance');let n=Number(data||0);let a=$('ccTokenBalanceMini'),b=$('ccqAskBalance');if(a)a.textContent='🪙 '+n+' Token';if(b)b.textContent='Bakiye: '+n+' Token';return n}
- async function openAsk(mode){askMode=mode==='expert'?'expert':'community';askTopic='GTİP Sor';let m=$('ccqAskModal');if(!m)return;if(m.parentElement!==document.body)document.body.appendChild(m);questionFiles=[];renderPickedFiles('question');$('#ccqAskOverline').textContent=askMode==='expert'?'UZMANA DANIŞ':'YENİ İŞ VER';$('#ccqAskTitle').textContent=askMode==='expert'?'Uzmana hangi konuda danışmak istiyorsun?':'İşin konusu nedir?';$('#ccqAskCost').textContent='Bu işlem '+(askMode==='expert'?20:10)+' Token kullanır.';$('#ccqAskText').value='';m.hidden=false;m.style.zIndex='2147482500';document.querySelectorAll('.ccq-question-types button').forEach((x,i)=>x.classList.toggle('active',i===0));await refreshTokenBalance()}
+ async function openAsk(mode){askMode=mode==='expert'?'expert':'community';askTopic='GTİP Sor';let m=$('ccqAskModal');if(!m)return;if(m.parentElement!==document.body)document.body.appendChild(m);questionFiles=[];renderPickedFiles('question');$('ccqAskOverline').textContent=askMode==='expert'?'UZMANA DANIŞ':'YENİ İŞ VER';$('ccqAskTitle').textContent=askMode==='expert'?'Uzmana hangi konuda danışmak istiyorsun?':'İşin konusu nedir?';$('ccqAskCost').textContent='Bu işlem '+(askMode==='expert'?20:10)+' Token kullanır.';$('ccqAskText').value='';m.hidden=false;m.style.zIndex='2147482500';document.querySelectorAll('.ccq-question-types button').forEach((x,i)=>x.classList.toggle('active',i===0));await refreshTokenBalance()}
  function closeAsk(){let m=$('ccqAskModal');if(m)m.hidden=true;questionFiles=[];renderPickedFiles('question')}
  function selectAskTopic(btn){if(!btn)return;askTopic=btn.dataset.topic||'GTİP Sor';document.querySelectorAll('.ccq-question-types button').forEach(x=>x.classList.toggle('active',x===btn))}
  async function submitAsk(){let text=$('ccqAskText')?.value.trim();if(!text){toast('Sorunu yazmalısın.','err');return}let btn=$('ccqAskSend'),files=[...questionFiles];btn.disabled=true;btn.textContent='Oluşturuluyor…';try{let {data,error}=await sb.rpc('cc_question_create',{p_mode:askMode,p_topic:askTopic,p_body:text});if(error)throw error;let row=Array.isArray(data)?data[0]:data,jobId=Number(row?.job_id||0),fails=jobId&&files.length?await uploadJobFiles(jobId,null,'question',files):[];closeAsk();toast(fails.length?'İş oluşturuldu; bazı dosyalar yüklenemedi: '+fails.join(', '):(askMode==='expert'?'İş uzman havuzuna gönderildi. 20 Token ayrıldı.':'İş topluluk havuzuna gönderildi. 10 Token kullanıldı.'),fails.length?'err':'ok');if(!$('ccxJobsPanel')?.hidden)await loadJobs();else await loadFeed(true);await refreshTokenBalance()}catch(e){rpcError(e)}finally{btn.disabled=false;btn.textContent='İşi Oluştur'}}
@@ -7464,11 +7470,12 @@ window.CCCommunity=(()=>{
   if(String(lastPublicUser)!==String(target))return;
   if(error){$('ccxPublicProfile').innerHTML='<div class="ccx-empty">Profil açılamadı. Lütfen tekrar dene.</div>';return}
   let p=Array.isArray(data)?data[0]:data;if(!p){$('ccxPublicProfile').innerHTML='<div class="ccx-empty">Kullanıcı bulunamadı.</div>';return}
+  try{let ir=await sb.rpc('cc_public_identity',{p_target:target}),ii=Array.isArray(ir.data)?ir.data[0]:ir.data;if(!ir.error&&ii)Object.assign(p,ii)}catch{}
   let url=await sign(p.avatar_path);if(String(lastPublicUser)!==String(target))return;
   $('ccxPublicProfile').innerHTML=`<div class="ccx-li-cover"><span>CC</span></div>
    <div class="ccx-li-head">
     <div class="ccx-li-avatar">${avatar(url,p.display_name,p.username,'ccx-avatar')}<div id="cc92PublicBadge" aria-label="Üye rozeti"></div></div>
-    <div class="ccx-li-title"><h3>${esc(p.display_name||p.username)}</h3><small>@${esc(p.username)}</small><p>${esc(p.bio||'Henüz kısa bir biyografi eklenmemiş.')}</p></div>
+    <div class="ccx-li-title"><h3>${esc(p.display_name||p.username)}</h3><small>@${esc(p.username)}</small><span class="cc-professional-identity cc-professional-identity--public">${esc(identityLabel(p.membership_plan,p.professional_title))}</span><p>${esc(p.bio||'Henüz kısa bir biyografi eklenmemiş.')}</p></div>
     <div class="ccx-li-action">${p.mine?'<button class="ccx-primary" onclick="CCCommunity.closePublicProfile();CCCommunity.openProfile()">Profilimi Düzenle</button>':`<button class="ccx-primary" onclick="CCCommunity.toggleFollow('${p.user_id}')">${p.following_target?'Takipten Çık':'Takip Et'}</button>`}</div>
    </div>
    <div class="ccx-public-stats ccx-li-stats"><button onclick="CCCommunity.selectUserTab('posts')"><strong>${Number(p.posts_count||0)}</strong><small>Gönderi</small></button><button onclick="CCCommunity.openConnections('${p.user_id}','followers')"><strong>${Number(p.followers_count||0)}</strong><small>Takipçi</small></button><button onclick="CCCommunity.openConnections('${p.user_id}','following')"><strong>${Number(p.following_count||0)}</strong><small>Takip Edilen</small></button></div>
@@ -7547,7 +7554,7 @@ window.CCCommunity=(()=>{
   $('ccxProfileBackdrop').classList.add('open');
   try{if(!my)await loadMe()}catch(e){toast(e.message||e,'err');return}
   try{if(!my.avatar_url&&my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}
-  $('ccxProfName').value=my.display_name||'';$('ccxProfUsername').value=my.username||'';$('ccxProfEmail').value=my.email||'';$('ccxProfBio').value=my.bio||'';
+  $('ccxProfName').value=my.display_name||'';$('ccxProfUsername').value=my.username||'';$('ccxProfEmail').value=my.email||'';$('ccxProfBio').value=my.bio||'';if($('ccxProfTitle'))$('ccxProfTitle').value=my.professional_title==='expert'?'expert':'practitioner';if($('ccxIdentityPreview'))$('ccxIdentityPreview').textContent=identityLabel(my.membership_plan,my.professional_title);
   try{let r=await sb.rpc('cc_community_get_settings'),z=Array.isArray(r.data)?r.data[0]:r.data;$('ccxLibraryPublic').checked=!!z?.library_public}catch{$('ccxLibraryPublic').checked=false}
   $('ccxProfileStatsLine').textContent=(stats.posts||0)+' gönderi · '+(stats.followers||0)+' takipçi · '+(stats.following||0)+' takip';
   $('ccxProfileAvatar').innerHTML=my.avatar_url?`<img src="${esc(my.avatar_url)}" alt="">`:esc(initials(my.display_name,my.username));
@@ -7559,9 +7566,9 @@ window.CCCommunity=(()=>{
   let r=new FileReader;r.onload=()=>{avatarData=String(r.result||'');$('ccxProfileAvatar').innerHTML=`<img src="${esc(avatarData)}" alt="">`};r.readAsDataURL(f)
  }
  async function saveProfile(){
-  let email=$('ccxProfEmail').value.trim(),name=$('ccxProfName').value.trim(),bio=$('ccxProfBio').value.trim(),libraryPublic=!!$('ccxLibraryPublic')?.checked;if(!emailOK(email)){toast('Geçerli bir e-posta adresi zorunlu.','err');return}if(!ccFullNameOK(name)){toast('Ad ve soyadını birlikte yazmalısın.','err');return}
+  let email=$('ccxProfEmail').value.trim(),name=$('ccxProfName').value.trim(),bio=$('ccxProfBio').value.trim(),professionalTitle=$('ccxProfTitle')?.value==='expert'?'expert':'practitioner',libraryPublic=!!$('ccxLibraryPublic')?.checked;if(!emailOK(email)){toast('Geçerli bir e-posta adresi zorunlu.','err');return}if(!ccFullNameOK(name)){toast('Ad ve soyadını birlikte yazmalısın.','err');return}
   let btn=$('ccxProfileSave');btn.disabled=true;
-  try{let j=await profileApi('update',{email,display_name:name,bio,avatar_data:avatarData||''});let setRes=await sb.rpc('cc_community_set_library_public',{p_public:libraryPublic});if(setRes.error)throw setRes.error;my=j.profile||my;profileComplete=emailOK(my.email)&&ccFullNameOK(my.display_name);avatarData='';try{if(my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}try{Object.assign(window.CC_AUTH.getProfile(),{display_name:my.display_name,email:my.email,bio:my.bio,avatar_path:my.avatar_path})}catch{}let top=document.getElementById('ccUserName');if(top)top.textContent=(my.display_name||my.username||'Kullanıcı')+(window.CC_AUTH.getProfile()?.role==='admin'?' · Yönetici':'');renderProfileGate();renderMy();closeProfile();toast('Profil güncellendi.','ok');await loadFeed(true)}catch(e){toast(e.message||e,'err')}finally{btn.disabled=false}
+  try{let j=await profileApi('update',{email,display_name:name,bio,avatar_data:avatarData||''});let titleRes=await sb.rpc('cc_set_professional_title',{p_title:professionalTitle});if(titleRes.error)throw titleRes.error;let setRes=await sb.rpc('cc_community_set_library_public',{p_public:libraryPublic});if(setRes.error)throw setRes.error;my=j.profile||my;my.professional_title=professionalTitle;profileComplete=emailOK(my.email)&&ccFullNameOK(my.display_name);avatarData='';try{if(my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}try{Object.assign(window.CC_AUTH.getProfile(),{display_name:my.display_name,email:my.email,bio:my.bio,avatar_path:my.avatar_path})}catch{}let top=document.getElementById('ccUserName');if(top)top.textContent=(my.display_name||my.username||'Kullanıcı')+(window.CC_AUTH.getProfile()?.role==='admin'?' · Yönetici':'');renderProfileGate();renderMy();closeProfile();toast('Profil güncellendi.','ok');await loadFeed(true)}catch(e){toast(e.message||e,'err')}finally{btn.disabled=false}
  }
 
  async function refreshNotificationBadge(){
@@ -8658,15 +8665,15 @@ function levelCard(t,i){return `<div class="cc92-level ${t.className==='free'?'c
 function priceTable(){return `<div class="cc92-table-scroller"><table class="cc92-table"><thead><tr><th>90 günlük katkı puanı</th><th>Yıllık Plus</th><th>Yıllık indirim</th><th>Aylık Plus</th></tr></thead><tbody>${STEPS.map((r,i)=>`<tr data-step="${i}"><td><span class="cc92-table-dot cc92-${TIERS[i].className}"></span>${r[0]}</td><td>${r[1]}</td><td>${r[3]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`}
 function plansHTML(){
  const packages=[
-  {id:'free',name:'Ücretsiz',price:'0 TL',description:'Topluluk, 10 kart ve temel eğitim demosu'},
-  {id:'cards',name:'Kart Plus',price:'100 TL',description:'Sınırsız kart oluşturma ve kütüphane yönetimi'},
-  {id:'tariff',name:'Tarife Modülü',price:'200 TL',description:'Tüm GTİP eğitim fasılları, Kitap Modu ve testler'}
+  {id:'free',name:'Ücretsiz',tier:'Bronze',price:'0 TL',description:'Topluluk, 10 kart ve temel eğitim demosu'},
+  {id:'cards',name:'Kart Plus',tier:'Silver',price:'100 TL',description:'Sınırsız kart oluşturma ve kütüphane yönetimi'},
+  {id:'tariff',name:'Tarife Modülü',tier:'Gold',price:'200 TL',description:'Tüm GTİP eğitim fasılları, Kitap Modu ve testler'}
  ];
  const features=[
   ['Topluluk',[1,1,1]],['Kart oluşturma',['10 kart','Sınırsız','Sınırsız']],['Kart ve kütüphane yönetimi',[1,1,1]],
   ['Tarife eğitimi',['Demo','Demo',1]],['Kitap modu',['Demo','Demo',1]],['Testler ve oyunlar',['Demo','Demo',1]],['Sınıf / canlı işlemleri',['Token','Token','Token']]
  ];
- const planCards=packages.map(p=>'<button type="button" class="cc92-plan" data-plan="'+p.id+'" onclick="CC_MEMBERSHIP.selectPlan(\''+p.id+'\')"><span class="cc92-plan-name">'+p.name+'</span><span class="cc92-plan-price">'+p.price+' <small>/ ay</small></span><span class="cc92-benefits"><span>✓ '+p.description+'</span></span><span class="cc92-plan-pick">Paketi İncele</span></button>').join('');
+ const planCards=packages.map(p=>'<button type="button" class="cc92-plan" data-plan="'+p.id+'" onclick="CC_MEMBERSHIP.selectPlan(\''+p.id+'\')"><span class="cc92-plan-tier">'+p.tier+' Üye</span><span class="cc92-plan-name">'+p.name+'</span><span class="cc92-plan-price">'+p.price+' <small>/ ay</small></span><span class="cc92-benefits"><span>✓ '+p.description+'</span></span><span class="cc92-plan-pick">Paketi İncele</span></button>').join('');
  const cell=(v,p)=>{const type=v===1?'yes':v===0?'no':v==='Demo'?'demo':'text',label=v===1?'✓':v===0?'—':v;return '<td class="cc92-compare-cell cc92-cell-'+type+'" data-compare-plan="'+p.id+'"><span>'+label+'</span></td>'};
  const priceRow='<tr class="cc92-compare-price-row"><th scope="row">Aylık ücret</th>'+packages.map(p=>'<td data-compare-plan="'+p.id+'">'+p.price+'</td>').join('')+'</tr>';
  const rows=features.map(([name,values])=>'<tr><th scope="row">'+name+'</th>'+values.map((v,i)=>cell(v,packages[i])).join('')+'</tr>').join('');
@@ -11532,4 +11539,23 @@ body.dark #view-home .cc-fcm-resume{color:#b6d6e5}
  #ccxOverlay header.gmt-header nav.gmt-nav{margin-right:8px!important}
  #ccxOverlay header.gmt-header .gmt-actions{gap:8px!important}
 }
-</style></body></html>
+<style id="cc-professional-identity-v10416">
+#ccxProfileBackdrop .ccx-field select{width:100%;min-height:40px;border:1px solid #d7e3ea;border-radius:9px;padding:8px 10px;background:#fff;color:#294b61;font:inherit}
+.ccx-identity-help{display:block;margin-top:5px;font-size:9px;color:#7d909d;line-height:1.4}
+.ccx-identity-preview{display:inline-flex;width:max-content;max-width:100%;align-items:center;padding:7px 10px;border-radius:999px;background:#edf5fa;border:1px solid #cddfe9;color:#285f80;font-size:10px;font-weight:900}
+.cc-professional-identity{display:block;margin-top:3px;font-size:9px;font-weight:850;color:#4c7189}
+.cc-professional-identity--public{display:inline-flex;margin-top:6px;padding:5px 8px;border-radius:999px;background:#edf5fa;border:1px solid #d7e5ed;color:#285f80}
+.cc92-plan-tier{display:inline-flex;align-self:flex-start;margin-bottom:5px;padding:4px 7px;border-radius:999px;background:#eaf3f8;color:#245f83;font-size:9px;font-weight:900;letter-spacing:.04em}
+</style>
+<script id="cc-professional-identity-live-v10416">
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.id==='ccxProfTitle'){
+  var p=window.CC_AUTH&&CC_AUTH.getProfile?CC_AUTH.getProfile():null;
+  var plan=(p&&p.membership_plan)||'free';
+  var tier=plan==='tariff'?'Gold':plan==='cards'?'Silver':'Bronze';
+  var title=e.target.value==='expert'?'Uzman':'Uygulayıcı';
+  var el=document.getElementById('ccxIdentityPreview');if(el)el.textContent=tier+' Üye · '+title;
+ }
+});
+</script>
+</body></html>
