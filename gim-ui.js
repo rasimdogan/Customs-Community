@@ -526,7 +526,7 @@ async function goToJob(jobId){
   if(!c?.openJobs)return;
   try{
     await c.openJobs();
-    setTimeout(()=>{try{c.openJobDetail?.(Number(jobId))}catch(_){}},80);
+    await c.openJobDetail?.(Number(jobId));
   }catch(e){toast(e.message||'GİM açılamadı.','err')}
 }
 
@@ -718,9 +718,9 @@ function wrapCommunity(){
   }
   if(typeof c.openJobDetail==='function'){
     const base=c.openJobDetail;
-    c.openJobDetail=function(id){
-      const r=base.apply(this,arguments);
-      setTimeout(()=>fixDetailPrimary(id),35);
+    c.openJobDetail=async function(id){
+      const r=await base.apply(this,arguments);
+      if(r!==false&&!$('ccjobsDetailModal')?.hidden)await fixDetailPrimary(id);
       return r;
     };
   }
