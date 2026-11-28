@@ -26,94 +26,111 @@ function installStyles(){
   s.textContent=`
   .cc-gim-request-card{
     position:relative!important;
-    border:1px solid #d4e2eb!important;
-    border-radius:18px!important;
+    border:1px solid #e0e7ec!important;
+    border-left:4px solid #6ea5c8!important;
+    border-radius:16px!important;
     overflow:hidden!important;
     background:#fff!important;
-    box-shadow:0 4px 14px rgba(26,63,89,.055)!important;
+    box-shadow:0 3px 12px rgba(31,56,73,.055)!important;
   }
-  .cc-gim-request-card.cc-gim-community{border-color:#b7d6e9!important}
-  .cc-gim-request-card.cc-gim-expert{border-color:#e5d2a7!important}
-  .cc-gim-request-card:before{
-    content:'';display:block;height:3px;position:absolute;left:0;right:0;top:0;z-index:2;
-  }
-  .cc-gim-request-card.cc-gim-community:before{background:#5593bb}
-  .cc-gim-request-card.cc-gim-expert:before{background:#c59a46}
+  .cc-gim-request-card.cc-gim-expert{border-left-color:#c9a253!important}
+  .cc-gim-request-card:before{display:none!important}
+  .cc-gim-request-card .ccx-question-ribbon{display:none!important}
 
-  .cc-gim-request-card .ccx-question-ribbon{
-    display:grid!important;
-    grid-template-columns:auto auto minmax(180px,1fr)!important;
-    align-items:center!important;
-    gap:12px!important;
-    margin:15px 16px 6px!important;
-    padding:9px 11px!important;
-    min-height:48px!important;
-    box-sizing:border-box!important;
-    border-radius:12px!important;
+  .cc-gim-meta-row{
+    display:flex;align-items:center;gap:7px;min-height:28px;
+    margin:16px 18px 2px;padding:0;
   }
-  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon{
-    background:#f3f9fc!important;border:1px solid #d6e9f3!important;color:#315d78!important;
+  .cc-gim-meta-pill{
+    display:inline-flex;align-items:center;height:27px;padding:0 9px;border-radius:999px;
+    font-size:10px;font-weight:850;line-height:1;white-space:nowrap;
   }
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon{
-    background:#fffaf1!important;border:1px solid #eee0bf!important;color:#755a26!important;
+  .cc-gim-community .cc-gim-meta-kind{background:#edf6fb;color:#3d7190;border:1px solid #d8e9f3}
+  .cc-gim-expert .cc-gim-meta-kind{background:#fff7e8;color:#806225;border:1px solid #eadab5}
+  .cc-gim-meta-topic{background:#f4f6f8;color:#526b7b;border:1px solid #e5eaed}
+  .cc-gim-meta-status{
+    margin-left:auto;font-size:9.8px;font-weight:750;color:#8797a2;white-space:nowrap;
   }
-  .cc-gim-request-card .ccx-question-ribbon>span{
-    display:inline-flex!important;align-items:center!important;justify-content:center!important;
-    min-height:31px!important;padding:0 11px!important;border-radius:9px!important;
-    font-size:10px!important;font-weight:900!important;letter-spacing:.025em!important;white-space:nowrap!important;
-  }
-  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon>span{background:#e0eff7!important;color:#32698c!important}
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>span{background:#f6e8c6!important;color:#876521!important}
-  .cc-gim-request-card .ccx-question-ribbon>b{
-    font-size:14px!important;font-weight:850!important;line-height:1.25!important;white-space:nowrap!important;color:#36566c!important;
-  }
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>b{color:#735b2d!important}
-  .cc-gim-request-card .ccx-question-ribbon>small{
-    justify-self:end!important;max-width:360px!important;text-align:right!important;
-    font-size:10.5px!important;font-weight:650!important;line-height:1.4!important;color:#738999!important;
+  .cc-gim-meta-solved{
+    margin-left:auto;background:#edf8f1;color:#34724a;border:1px solid #cce4d4!important;
   }
 
-  .cc-gim-request-card .ccx-post-head{padding:9px 16px 0!important;align-items:center!important}
-  .cc-gim-request-card .ccx-user-btn b{font-size:15.5px!important;line-height:1.25!important}
-  .cc-gim-request-card .ccx-user-btn small{font-size:11px!important;line-height:1.4!important}
+  .cc-gim-request-card .ccx-post-head{
+    padding:11px 18px 0!important;align-items:center!important;gap:11px!important;
+  }
+  .cc-gim-request-card .ccx-post-avatar-btn .ccx-avatar{
+    width:48px!important;height:48px!important;border-width:2px!important;
+  }
+  .cc-gim-request-card .ccx-user-btn{min-width:0!important}
+  .cc-gim-request-card .ccx-user-btn b{
+    font-size:15.5px!important;line-height:1.2!important;font-weight:850!important;color:#263f52!important;
+  }
+  .cc-gim-request-card .ccx-user-btn small{
+    font-size:10.8px!important;line-height:1.35!important;color:#82919c!important;margin-top:3px!important;
+  }
   .cc-gim-request-card .ccx-follow-mini{
-    margin-left:auto!important;font-size:10.5px!important;padding:6px 9px!important;border-radius:8px!important;
+    margin-left:auto!important;border:0!important;background:transparent!important;color:#2d69b4!important;
+    font-size:10.5px!important;font-weight:800!important;padding:5px 3px!important;border-radius:7px!important;
+    box-shadow:none!important;transform:none!important;animation:none!important;
+  }
+  .cc-gim-request-card .ccx-follow-mini:hover{
+    background:#f2f6fa!important;color:#245998!important;box-shadow:none!important;transform:none!important;animation:none!important;
   }
   .cc-gim-request-card .ccx-topic{display:none!important}
+
   .cc-gim-request-card .ccx-post-body{
-    padding:13px 16px 3px!important;font-size:15.5px!important;line-height:1.5!important;color:#354f61!important;
+    margin:14px 18px 12px!important;padding:13px 15px!important;
+    border:1px solid #edf1f4!important;border-radius:11px!important;background:#f9fbfc!important;
+    font-size:15px!important;line-height:1.52!important;color:#334d5e!important;
   }
+  .cc-gim-request-card .ccx-post-media{
+    margin:0 18px 12px!important;max-width:calc(100% - 36px)!important;border-radius:10px!important;
+  }
+
   .cc-gim-request-card .ccx-post-actions{
-    margin:10px 16px 14px!important;padding:11px 0 0!important;border-top:1px solid #e8eef2!important;
-    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-height:43px!important;
+    margin:0 18px 15px!important;padding:0!important;border:0!important;
+    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-height:36px!important;
   }
   .cc-gim-request-card .ccx-comments{display:none!important}
+
   .cc-gim-action{
-    border:0!important;border-radius:9px!important;min-width:112px!important;height:39px!important;padding:0 14px!important;
-    font-family:inherit!important;font-size:12px!important;font-weight:850!important;
-    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;cursor:pointer!important;
-    animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;will-change:auto!important;
+    border-radius:9px!important;min-width:0!important;height:36px!important;padding:0 13px!important;
+    font-family:inherit!important;font-size:11.5px!important;font-weight:850!important;line-height:1!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+    cursor:pointer!important;animation:none!important;transform:none!important;filter:none!important;
+    box-shadow:none!important;will-change:auto!important;
     transition:background-color .14s ease,border-color .14s ease,color .14s ease!important;
   }
   .cc-gim-action:hover,.cc-gim-action:focus,.cc-gim-action:active{
     animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;
   }
-  .cc-gim-community .cc-gim-answer{background:#4e82a7!important;color:#fff!important}
-  .cc-gim-community .cc-gim-answer:hover{background:#457694!important}
-  .cc-gim-expert .cc-gim-answer{background:#b88b38!important;color:#fff!important}
-  .cc-gim-expert .cc-gim-answer:hover{background:#a77d31!important}
-  .cc-gim-edit{background:#f2f6f8!important;color:#3e5f74!important;border:1px solid #d4e0e7!important}
-  .cc-gim-edit:hover{background:#eaf1f5!important;border-color:#c3d4de!important}
-  .cc-gim-solved-button{background:#edf8f1!important;color:#35734b!important;border:1px solid #cce4d4!important;cursor:default!important}
-  .cc-gim-solved-badge{
-    display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;
-    background:#eaf7ee;color:#34724a;border:1px solid #c7e1cf;font-size:9.5px;font-weight:900;white-space:nowrap;
+  .cc-gim-community .cc-gim-answer{
+    background:#4e82a7!important;color:#fff!important;border:1px solid #4e82a7!important;
   }
-  .cc-gim-request-card.is-gim-solved{border-color:#bdddc8!important}
-  .cc-gim-request-card.is-gim-solved:before{background:#5f9b72!important}
-  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon{background:#f5fbf7!important;border-color:#dceee2!important}
-  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon>span{background:#e1f0e6!important;color:#34724a!important}
-  .cc-gim-request-card.is-gim-solved .ccx-solved-flag{font-size:10px!important}
+  .cc-gim-community .cc-gim-answer:hover{background:#447493!important;border-color:#447493!important}
+  .cc-gim-expert .cc-gim-answer{
+    background:#b78b3d!important;color:#fff!important;border:1px solid #b78b3d!important;
+  }
+  .cc-gim-expert .cc-gim-answer:hover{background:#a67d35!important;border-color:#a67d35!important}
+  .cc-gim-edit{
+    background:#fff!important;color:#496577!important;border:1px solid #d5e0e6!important;
+  }
+  .cc-gim-edit:hover{background:#f5f8fa!important;border-color:#c3d3dc!important}
+  .cc-gim-solved-button{display:none!important}
+
+  .cc-gim-request-card.is-gim-solved{
+    border-left-color:#78a989!important;
+  }
+
+  @media(max-width:760px){
+    .cc-gim-meta-row{margin:13px 13px 2px!important;flex-wrap:wrap!important}
+    .cc-gim-meta-status{width:100%;margin-left:0!important;margin-top:1px!important}
+    .cc-gim-meta-solved{margin-left:0!important}
+    .cc-gim-request-card .ccx-post-head{padding:10px 13px 0!important}
+    .cc-gim-request-card .ccx-post-body{margin:12px 13px 10px!important;padding:12px 13px!important;font-size:14.5px!important}
+    .cc-gim-request-card .ccx-post-actions{margin:0 13px 13px!important}
+    .cc-gim-action{width:auto!important}
+  }
 
   #ccqAskModal.cc-gim-edit-mode .ccq-job-create-dialog{border:1px solid #d3e1e9!important}
   #ccqAskModal.cc-gim-edit-mode #ccqAskCost{color:#667f90!important}
@@ -525,26 +542,53 @@ function makeActions(row,card){
   const actions=card.querySelector('.ccx-post-actions');
   if(!actions)return;
   actions.innerHTML='';
+  if(row.solved){actions.style.display='none';return}
+  actions.style.removeProperty('display');
   const own=String(row.asker_id)===String(uid());
-  if(row.solved){
-    const solved=document.createElement('span');
-    solved.className='cc-gim-action cc-gim-solved-button';
-    solved.textContent='✓ Çözüldü';
-    actions.appendChild(solved);
-    return;
-  }
   const btn=document.createElement('button');
   btn.type='button';
   if(own){
     btn.className='cc-gim-action cc-gim-edit';
-    btn.textContent='✎ İşi Düzenle';
+    btn.textContent='İşi Düzenle';
     btn.onclick=()=>openEdit(row.job_id);
   }else{
     btn.className='cc-gim-action cc-gim-answer';
-    btn.textContent='Yanıtla';
+    btn.textContent='GİM’de Yanıtla';
     btn.onclick=()=>goToJob(row.job_id);
   }
   actions.appendChild(btn);
+}
+function ensureMetaRow(row,card){
+  let meta=card.querySelector('.cc-gim-meta-row');
+  if(!meta){
+    meta=document.createElement('div');
+    meta.className='cc-gim-meta-row';
+    const head=card.querySelector('.ccx-post-head');
+    if(head)card.insertBefore(meta,head);else card.prepend(meta);
+  }
+  meta.innerHTML='';
+
+  const kind=document.createElement('span');
+  kind.className='cc-gim-meta-pill cc-gim-meta-kind';
+  kind.textContent=row.mode==='expert'?'Uzman Sorusu':'Topluluk Sorusu';
+
+  const topic=document.createElement('span');
+  topic.className='cc-gim-meta-pill cc-gim-meta-topic';
+  topic.textContent=(row.topic==='GTİP Sor'?'🔎 ':row.topic==='Mevzuat Sorunu'?'⚖️ ':row.topic==='Uygulamadaki Sorunlar'?'🛠️ ':row.topic==='İthalat–İhracat Simülasyonu'?'↔️ ':'')+(row.topic||'');
+
+  meta.append(kind,topic);
+
+  if(row.solved){
+    const solved=document.createElement('span');
+    solved.className='cc-gim-meta-pill cc-gim-meta-solved';
+    solved.textContent='✓ Çözüldü';
+    meta.appendChild(solved);
+  }else{
+    const status=document.createElement('span');
+    status.className='cc-gim-meta-status';
+    status.textContent='GİM üzerinden yanıtlanır';
+    meta.appendChild(status);
+  }
 }
 function decorateCard(row){
   const card=$('ccxPost'+row.post_id);if(!card)return;
@@ -556,19 +600,9 @@ function decorateCard(row){
   card.dataset.ccGimMode=row.mode||'community';
 
   const ribbon=card.querySelector('.ccx-question-ribbon');
-  if(ribbon){
-    const label=ribbon.querySelector(':scope > span');
-    if(label)label.textContent=row.mode==='expert'?'Uzman Sorusu':'Topluluk Sorusu';
-    const hint=ribbon.querySelector(':scope > small');
-    if(hint&&!row.solved)hint.textContent='GİM üzerinden yanıtlanır.';
-    const oldSolved=ribbon.querySelector('.cc-gim-solved-badge');
-    if(row.solved&&!oldSolved){
-      const badge=document.createElement('strong');
-      badge.className='cc-gim-solved-badge';
-      badge.textContent='✓ ÇÖZÜLDÜ';
-      ribbon.appendChild(badge);
-    }
-  }
+  if(ribbon)ribbon.style.setProperty('display','none','important');
+
+  ensureMetaRow(row,card);
 
   const comments=card.querySelector('.ccx-comments');
   if(comments){comments.innerHTML='';comments.style.setProperty('display','none','important')}
