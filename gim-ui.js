@@ -24,6 +24,9 @@ function installStyles(){
   const s=document.createElement('style');
   s.id='ccGimUi20261129Style';
   s.textContent=`
+  /* Hide the legacy GIM presentation before asynchronous metadata decoration. */
+  #ccxOverlay #ccxFeed article.ccx-post:not(.cc-gim-request-card):has(.ccx-question-ribbon){visibility:hidden!important}
+  #ccxOverlay #ccxFeed article.ccx-post .ccx-question-ribbon{display:none!important}
   /* Dedicated GIM layout. Scope overrides to the feed, above the legacy #ccxOverlay rules. */
   #ccxOverlay #ccxFeed article.cc-gim-request-card{
     --gim-accent:#286b96;--gim-line:#8bbbd7;--gim-tint:#eaf4fa;--gim-ink:#243a4b;--gim-muted:#657888;--gim-divider:#e5edf2;
@@ -598,7 +601,7 @@ async function decorate(){
 }
 function scheduleDecorate(){
   clearTimeout(decorateTimer);
-  decorateTimer=setTimeout(()=>{decorateTimer=null;decorate().catch(()=>{})},90);
+  decorateTimer=setTimeout(()=>{decorateTimer=null;decorate().catch(()=>{})},0);
 }
 
 async function appendGrossToDetail(jobId){
