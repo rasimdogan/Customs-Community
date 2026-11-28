@@ -7,7 +7,7 @@ window.__CC_GIM_UI_20261129=true;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>window.CC_AUTH?.getSession?.()?.user?.id||'';
-let db=null,observer=null,decorateTimer=null,currentEdit=null,wrapped=false;
+let db=null,observer=null,decorateTimer=null,currentEdit=null,wrapped=false,editLaunching=false,editNewFiles=[],editExistingFiles=[],editOriginalFileHandler=null;
 
 function toast(message,type='info'){
   try{if(typeof window.ccToast==='function'){window.ccToast(message,type,4500);return}}catch(_){}
@@ -26,101 +26,123 @@ function installStyles(){
   s.textContent=`
   .cc-gim-request-card{
     position:relative!important;
-    border:2px solid transparent!important;
-    border-radius:22px!important;
+    border:1px solid #d4e2eb!important;
+    border-radius:18px!important;
     overflow:hidden!important;
     background:#fff!important;
-    box-shadow:0 8px 24px rgba(24,62,90,.075)!important;
+    box-shadow:0 4px 14px rgba(26,63,89,.055)!important;
   }
-  .cc-gim-request-card.cc-gim-community{border-color:#6faed6!important}
-  .cc-gim-request-card.cc-gim-expert{border-color:#d9b155!important}
+  .cc-gim-request-card.cc-gim-community{border-color:#b7d6e9!important}
+  .cc-gim-request-card.cc-gim-expert{border-color:#e5d2a7!important}
   .cc-gim-request-card:before{
-    content:'';display:block;height:5px;position:absolute;left:-1px;right:-1px;top:-1px;z-index:2;
+    content:'';display:block;height:3px;position:absolute;left:0;right:0;top:0;z-index:2;
   }
-  .cc-gim-request-card.cc-gim-community:before{background:#438bb8}
-  .cc-gim-request-card.cc-gim-expert:before{background:#bd8b2a}
+  .cc-gim-request-card.cc-gim-community:before{background:#5593bb}
+  .cc-gim-request-card.cc-gim-expert:before{background:#c59a46}
 
   .cc-gim-request-card .ccx-question-ribbon{
     display:grid!important;
-    grid-template-columns:auto auto minmax(220px,1fr)!important;
+    grid-template-columns:auto auto minmax(180px,1fr)!important;
     align-items:center!important;
-    gap:16px!important;
-    margin:18px 18px 8px!important;
-    padding:13px 16px!important;
-    min-height:64px!important;
+    gap:12px!important;
+    margin:15px 16px 6px!important;
+    padding:9px 11px!important;
+    min-height:48px!important;
     box-sizing:border-box!important;
-    border-radius:15px!important;
+    border-radius:12px!important;
   }
   .cc-gim-request-card.cc-gim-community .ccx-question-ribbon{
-    background:#edf7fd!important;border:1px solid #bfdeee!important;color:#315d78!important;
+    background:#f3f9fc!important;border:1px solid #d6e9f3!important;color:#315d78!important;
   }
   .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon{
-    background:#fff7e7!important;border:1px solid #ead7a9!important;color:#755a26!important;
+    background:#fffaf1!important;border:1px solid #eee0bf!important;color:#755a26!important;
   }
   .cc-gim-request-card .ccx-question-ribbon>span{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
-    min-height:40px!important;padding:0 15px!important;border-radius:11px!important;
-    font-size:11.5px!important;font-weight:950!important;letter-spacing:.035em!important;white-space:nowrap!important;
+    min-height:31px!important;padding:0 11px!important;border-radius:9px!important;
+    font-size:10px!important;font-weight:900!important;letter-spacing:.025em!important;white-space:nowrap!important;
   }
-  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon>span{background:#417fa9!important;color:#fff!important}
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>span{background:#b9811f!important;color:#fff!important}
+  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon>span{background:#e0eff7!important;color:#32698c!important}
+  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>span{background:#f6e8c6!important;color:#876521!important}
   .cc-gim-request-card .ccx-question-ribbon>b{
-    font-size:16px!important;font-weight:900!important;line-height:1.25!important;white-space:nowrap!important;
-    color:#31516a!important;
+    font-size:14px!important;font-weight:850!important;line-height:1.25!important;white-space:nowrap!important;color:#36566c!important;
   }
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>b{color:#765724!important}
+  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>b{color:#735b2d!important}
   .cc-gim-request-card .ccx-question-ribbon>small{
-    justify-self:end!important;max-width:470px!important;text-align:right!important;
-    font-size:11.5px!important;font-weight:700!important;line-height:1.45!important;color:#647f91!important;
+    justify-self:end!important;max-width:360px!important;text-align:right!important;
+    font-size:10.5px!important;font-weight:650!important;line-height:1.4!important;color:#738999!important;
   }
 
-  .cc-gim-request-card .ccx-post-head{
-    padding:8px 18px 0!important;align-items:center!important;
+  .cc-gim-request-card .ccx-post-head{padding:9px 16px 0!important;align-items:center!important}
+  .cc-gim-request-card .ccx-user-btn b{font-size:15.5px!important;line-height:1.25!important}
+  .cc-gim-request-card .ccx-user-btn small{font-size:11px!important;line-height:1.4!important}
+  .cc-gim-request-card .ccx-follow-mini{
+    margin-left:auto!important;font-size:10.5px!important;padding:6px 9px!important;border-radius:8px!important;
   }
-  .cc-gim-request-card .ccx-user-btn b{font-size:17px!important;line-height:1.25!important}
-  .cc-gim-request-card .ccx-user-btn small{font-size:12px!important;line-height:1.4!important}
   .cc-gim-request-card .ccx-topic{display:none!important}
   .cc-gim-request-card .ccx-post-body{
-    padding:14px 18px 2px!important;
-    font-size:17px!important;line-height:1.52!important;color:#314b60!important;
+    padding:13px 16px 3px!important;font-size:15.5px!important;line-height:1.5!important;color:#354f61!important;
   }
   .cc-gim-request-card .ccx-post-actions{
-    margin:14px 18px 18px!important;padding:14px 0 0!important;
-    border-top:1px solid #e3eaef!important;
-    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;
-    min-height:52px!important;
+    margin:10px 16px 14px!important;padding:11px 0 0!important;border-top:1px solid #e8eef2!important;
+    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-height:43px!important;
   }
   .cc-gim-request-card .ccx-comments{display:none!important}
-
   .cc-gim-action{
-    border:0!important;border-radius:12px!important;
-    min-width:150px!important;height:46px!important;padding:0 18px!important;
-    font-family:inherit!important;font-size:13.5px!important;font-weight:900!important;
-    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
-    cursor:pointer!important;
-    animation:none!important;transform:none!important;filter:none!important;
+    border:0!important;border-radius:9px!important;min-width:112px!important;height:39px!important;padding:0 14px!important;
+    font-family:inherit!important;font-size:12px!important;font-weight:850!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;cursor:pointer!important;
+    animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;will-change:auto!important;
     transition:background-color .14s ease,border-color .14s ease,color .14s ease!important;
-    box-shadow:none!important;will-change:auto!important;
   }
   .cc-gim-action:hover,.cc-gim-action:focus,.cc-gim-action:active{
     animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;
   }
-  .cc-gim-community .cc-gim-answer{background:#477fa9!important;color:#fff!important}
-  .cc-gim-community .cc-gim-answer:hover{background:#3c7097!important;color:#fff!important}
-  .cc-gim-expert .cc-gim-answer{background:#b98424!important;color:#fff!important}
-  .cc-gim-expert .cc-gim-answer:hover{background:#a4741e!important;color:#fff!important}
-  .cc-gim-edit{background:#eef4f7!important;color:#35566d!important;border:1px solid #cadbe5!important}
-  .cc-gim-edit:hover{background:#e4edf2!important;border-color:#b8cedb!important;color:#2f526a!important}
-  .cc-gim-solved-button{background:#e9f7ee!important;color:#247143!important;border:1px solid #b9ddc5!important;cursor:default!important}
+  .cc-gim-community .cc-gim-answer{background:#4e82a7!important;color:#fff!important}
+  .cc-gim-community .cc-gim-answer:hover{background:#457694!important}
+  .cc-gim-expert .cc-gim-answer{background:#b88b38!important;color:#fff!important}
+  .cc-gim-expert .cc-gim-answer:hover{background:#a77d31!important}
+  .cc-gim-edit{background:#f2f6f8!important;color:#3e5f74!important;border:1px solid #d4e0e7!important}
+  .cc-gim-edit:hover{background:#eaf1f5!important;border-color:#c3d4de!important}
+  .cc-gim-solved-button{background:#edf8f1!important;color:#35734b!important;border:1px solid #cce4d4!important;cursor:default!important}
   .cc-gim-solved-badge{
-    display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 10px;
-    background:#e7f7ec;color:#277244;border:1px solid #b6ddc3;font-size:10.5px;font-weight:900;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;
+    background:#eaf7ee;color:#34724a;border:1px solid #c7e1cf;font-size:9.5px;font-weight:900;white-space:nowrap;
   }
-  .cc-gim-request-card.is-gim-solved{border-color:#66aa7d!important}
-  .cc-gim-request-card.is-gim-solved:before{background:#489362!important}
-  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon{background:#eff9f2!important;border-color:#c8e5d1!important}
-  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon>span{background:#408a59!important}
-  .cc-gim-request-card.is-gim-solved .ccx-solved-flag{font-size:11px!important}
+  .cc-gim-request-card.is-gim-solved{border-color:#bdddc8!important}
+  .cc-gim-request-card.is-gim-solved:before{background:#5f9b72!important}
+  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon{background:#f5fbf7!important;border-color:#dceee2!important}
+  .cc-gim-request-card.is-gim-solved .ccx-question-ribbon>span{background:#e1f0e6!important;color:#34724a!important}
+  .cc-gim-request-card.is-gim-solved .ccx-solved-flag{font-size:10px!important}
+
+  #ccqAskModal.cc-gim-edit-mode .ccq-job-create-dialog{border:1px solid #d3e1e9!important}
+  #ccqAskModal.cc-gim-edit-mode #ccqAskCost{color:#667f90!important}
+  #ccGimDeleteJobBtn{
+    border:1px solid #e2bfc2!important;background:#fff7f7!important;color:#a3484e!important;
+    border-radius:9px!important;padding:9px 12px!important;font-size:11px!important;font-weight:850!important;cursor:pointer!important;
+    margin-right:auto!important;
+  }
+  #ccGimDeleteJobBtn:hover{background:#fceced!important}
+  .cc-gim-existing-head{
+    width:100%;font-size:9.5px;font-weight:900;color:#778b99;letter-spacing:.04em;margin:3px 0 2px;
+  }
+  .cc-gim-existing-file,.cc-gim-new-file{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:9px;
+    background:#f4f8fa;border:1px solid #dbe6ec;font-size:10.5px;color:#3f5d70;
+  }
+  .cc-gim-existing-file button,.cc-gim-new-file button{
+    border:0;background:transparent;color:#51758b;font-weight:850;cursor:pointer;padding:1px 3px;
+  }
+  .cc-gim-new-file{background:#eef7fb;border-color:#d0e4ef}
+  @media(max-width:760px){
+    .cc-gim-request-card .ccx-question-ribbon{grid-template-columns:1fr!important;gap:7px!important;margin:12px 12px 5px!important;padding:10px!important}
+    .cc-gim-request-card .ccx-question-ribbon>span{justify-self:start!important}
+    .cc-gim-request-card .ccx-question-ribbon>small{justify-self:start!important;text-align:left!important;max-width:none!important}
+    .cc-gim-request-card .ccx-post-head,.cc-gim-request-card .ccx-post-body{padding-left:13px!important;padding-right:13px!important}
+    .cc-gim-request-card .ccx-post-body{font-size:14.5px!important}
+    .cc-gim-request-card .ccx-post-actions{margin:8px 13px 12px!important}
+    .cc-gim-action{width:100%!important}
+  }
 
   #ccGimEditModal{
     position:fixed;inset:0;z-index:2147482900;background:rgba(9,27,43,.62);
@@ -195,106 +217,238 @@ function installStyles(){
   document.head.appendChild(s);
 }
 
-function ensureEditModal(){
-  if($('ccGimEditModal'))return;
-  const el=document.createElement('section');
-  el.id='ccGimEditModal';el.hidden=true;
-  el.innerHTML=`
-    <div class="cc-gim-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="ccGimEditTitle">
-      <div class="cc-gim-edit-head"><div><small>GÜMRÜK İŞ MERKEZİ</small><h3 id="ccGimEditTitle">İşi Düzenle</h3></div><button class="cc-gim-close" type="button" aria-label="Kapat">×</button></div>
-      <div id="ccGimEditTopic" class="cc-gim-edit-topic"></div>
-      <label>İş açıklaması <em>*</em><textarea id="ccGimEditBody" maxlength="3000"></textarea></label>
-      <section id="ccGimEditSimulation" hidden>
-        <h4>Simülasyon Bilgileri</h4><small>Miktar ve Brüt KG ayrı ve zorunlu alanlardır.</small>
-        <div class="cc-gim-edit-grid">
-          <label>İşlem Türü <em>*</em><select id="ccGimEditTrade"><option value="">Seçin</option><option>İthalat</option><option>İhracat</option><option>Transit Ticaret</option><option>Diğer</option></select></label>
-          <label>GTİP <em>*</em><input id="ccGimEditGtip" inputmode="numeric" maxlength="20"></label>
-          <label>Ürün Ticari Tanımı <em>*</em><input id="ccGimEditProduct" maxlength="180"></label>
-          <label>Eşyanın Geldiği Ülke <em>*</em><input id="ccGimEditCountry" maxlength="100"></label>
-          <label>Miktar <em>*</em><input id="ccGimEditQuantity" maxlength="80" placeholder="Örn. 1.250 adet"></label>
-          <label>Brüt KG <em>*</em><input id="ccGimEditGross" maxlength="80" placeholder="Örn. 500 kg"></label>
-          <label>Tutar <em>*</em><input id="ccGimEditAmount" maxlength="80" placeholder="Örn. 25.000 USD"></label>
-        </div>
-      </section>
-      <div class="cc-gim-edit-actions"><button id="ccGimEditCancel" type="button">Vazgeç</button><button id="ccGimEditSave" type="button">Değişiklikleri Kaydet</button></div>
-    </div>`;
-  document.body.appendChild(el);
-  el.querySelector('.cc-gim-close').onclick=closeEdit;
-  $('ccGimEditCancel').onclick=closeEdit;
-  $('ccGimEditSave').onclick=saveEdit;
-  el.addEventListener('click',e=>{if(e.target===el)closeEdit()});
-  el.addEventListener('keydown',e=>{if(e.key==='Escape')closeEdit()});
+function validEditFile(f){
+  return !!f&&['application/pdf','image/jpeg','image/png','image/webp'].includes(f.type)&&f.size>0&&f.size<=15*1024*1024;
 }
-function closeEdit(){
-  const m=$('ccGimEditModal');if(m)m.hidden=true;currentEdit=null;
+function resetEditControls(){
+  const modal=$('ccqAskModal');
+  modal?.classList.remove('cc-gim-edit-mode');
+  document.querySelectorAll('.ccq-question-types button,.ccq-audience-options button').forEach(b=>{
+    b.disabled=false;b.style.opacity='';b.removeAttribute('title');
+  });
+  const del=$('ccGimDeleteJobBtn');if(del)del.remove();
+  const input=$('ccqAskFiles');
+  if(input&&editOriginalFileHandler){input.onchange=editOriginalFileHandler}
+  editOriginalFileHandler=null;
+  editNewFiles=[];editExistingFiles=[];
 }
-function simulationPayloadFromEdit(){
-  return {
-    trade_type:$('ccGimEditTrade')?.value||'',
-    gtip:$('ccGimEditGtip')?.value.trim()||'',
-    product_name:$('ccGimEditProduct')?.value.trim()||'',
-    origin_country:$('ccGimEditCountry')?.value.trim()||'',
-    quantity:$('ccGimEditQuantity')?.value.trim()||'',
-    gross_kg:$('ccGimEditGross')?.value.trim()||'',
-    amount:$('ccGimEditAmount')?.value.trim()||''
+function cleanupEditState(){
+  resetEditControls();
+  currentEdit=null;
+}
+function ensureDeleteButton(){
+  let btn=$('ccGimDeleteJobBtn');
+  if(btn)return btn;
+  btn=document.createElement('button');
+  btn.id='ccGimDeleteJobBtn';btn.type='button';btn.textContent='İşi Sil';
+  btn.onclick=deleteCurrentJob;
+  const send=$('ccqAskSend');
+  send?.parentElement?.insertBefore(btn,send);
+  return btn;
+}
+function renderEditFiles(){
+  const box=$('ccqAskFileList');if(!box)return;
+  box.innerHTML='';
+  if(editExistingFiles.length){
+    const head=document.createElement('div');head.className='cc-gim-existing-head';head.textContent='MEVCUT BELGELER';box.appendChild(head);
+    editExistingFiles.forEach(file=>{
+      const row=document.createElement('span');row.className='cc-gim-existing-file';
+      const ico=document.createElement('span');ico.textContent=file.mime_type==='application/pdf'?'📄':'🖼️';
+      const name=document.createElement('span');name.textContent=file.file_name||'Belge';
+      row.append(ico,name);
+      if(file.signed_url){
+        const open=document.createElement('button');open.type='button';open.textContent='Aç';
+        open.onclick=()=>window.open(file.signed_url,'_blank','noopener');
+        row.appendChild(open);
+      }
+      box.appendChild(row);
+    });
+  }
+  if(editNewFiles.length){
+    const head=document.createElement('div');head.className='cc-gim-existing-head';head.textContent='EKLENECEK YENİ BELGELER';box.appendChild(head);
+    editNewFiles.forEach((file,i)=>{
+      const row=document.createElement('span');row.className='cc-gim-new-file';
+      const ico=document.createElement('span');ico.textContent=file.type==='application/pdf'?'📄':'🖼️';
+      const name=document.createElement('span');name.textContent=file.name;
+      const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Belgeyi kaldır');
+      del.onclick=()=>{editNewFiles.splice(i,1);renderEditFiles()};
+      row.append(ico,name,del);box.appendChild(row);
+    });
+  }
+}
+async function loadExistingEditFiles(jobId){
+  const c=await client();if(!c)return;
+  const {data,error}=await c.rpc('cc_question_attachments_list',{p_job_id:Number(jobId)});
+  if(error)return;
+  editExistingFiles=[];
+  for(const a of (data||[]).filter(x=>x.attachment_role==='question')){
+    let signed_url='';
+    try{
+      const signed=await c.storage.from('question-files').createSignedUrl(a.storage_path,600);
+      signed_url=signed.data?.signedUrl||'';
+    }catch(_){}
+    editExistingFiles.push({...a,signed_url});
+  }
+  renderEditFiles();
+}
+function setupEditFilePicker(){
+  const input=$('ccqAskFiles');if(!input)return;
+  if(!editOriginalFileHandler)editOriginalFileHandler=input.onchange;
+  input.onchange=function(){
+    const incoming=Array.from(input.files||[]);
+    const bad=incoming.find(f=>!validEditFile(f));
+    if(bad){toast('Yalnızca PDF/JPG/PNG/WEBP ve dosya başına en fazla 15 MB kullanabilirsin.','err');input.value='';return}
+    editNewFiles=[...editNewFiles,...incoming].slice(0,5);
+    input.value='';renderEditFiles();
   };
 }
+async function uploadEditFiles(jobId,files){
+  if(!files.length)return [];
+  const c=await client();if(!c)return files.map(f=>f.name);
+  const failed=[];
+  for(const file of files){
+    const safe=(file.name||'dosya').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-120);
+    const path=uid()+'/'+jobId+'/question/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2))+'_'+safe;
+    const up=await c.storage.from('question-files').upload(path,file,{contentType:file.type,upsert:false});
+    if(up.error){failed.push(file.name);continue}
+    const reg=await c.rpc('cc_question_attachment_add',{
+      p_job_id:Number(jobId),p_comment_id:null,p_role:'question',p_storage_path:path,
+      p_file_name:file.name,p_mime_type:file.type,p_file_size:file.size
+    });
+    if(reg.error){
+      failed.push(file.name);
+      try{await c.storage.from('question-files').remove([path])}catch(_){}
+    }
+  }
+  return failed;
+}
+function editSimulationPayload(topic){
+  if(topic!=='İthalat–İhracat Simülasyonu')return null;
+  return {
+    trade_type:document.querySelector('.ccq-trade-types button.active')?.dataset.tradeType||'',
+    origin_country:$('ccqSimCountry')?.value.trim()||'',
+    quantity:$('ccqSimQuantity')?.value.trim()||'',
+    gross_kg:$('ccqSimGrossKg')?.value.trim()||'',
+    amount:$('ccqSimAmount')?.value.trim()||'',
+    gtip:$('ccqSimGtip')?.value.trim()||'',
+    product_name:$('ccqSimProductName')?.value.trim()||''
+  };
+}
+function validateEditForm(topic,sim){
+  const body=$('ccqAskText')?.value.trim()||'';
+  if(!body){toast('İş açıklamasını yazmalısın.','err');return false}
+  if(topic!=='İthalat–İhracat Simülasyonu')return true;
+  if($('ccqSimGtipUnknown')?.checked){toast('Simülasyon işinde GTİP zorunludur.','err');return false}
+  const missing=[];
+  [['ccqSimGtip','GTİP',sim.gtip],['ccqSimProductName','Ürün Ticari Tanımı',sim.product_name],
+   ['ccqSimCountry','Eşyanın Geldiği Ülke',sim.origin_country],['ccqSimQuantity','Miktar',sim.quantity],
+   ['ccqSimGrossKg','Brüt KG',sim.gross_kg],['ccqSimAmount','Tutar',sim.amount]].forEach(([id,label,value])=>{
+    const el=$(id);if(!value){missing.push(label);el?.classList.add('ccq-invalid')}else el?.classList.remove('ccq-invalid');
+  });
+  if(!sim.trade_type)missing.push('İşlem Türü');
+  const digits=(sim.gtip||'').replace(/\D/g,'');
+  if(sim.gtip&&(digits.length<4||digits.length>12)){toast('GTİP 4-12 haneli olmalıdır.','err');return false}
+  if(missing.length){toast('Zorunlu alanları tamamla: '+missing.join(', ')+'.','err');return false}
+  return true;
+}
 async function openEdit(jobId){
-  ensureEditModal();
-  const c=await client();
-  if(!c)return;
+  const c=await client();if(!c)return;
   const {data,error}=await c.rpc('cc_question_job_context',{p_job_id:Number(jobId)});
   if(error){toast(error.message||'İş bilgisi alınamadı.','err');return}
   const row=Array.isArray(data)?data[0]:data;
   if(!row){toast('İş bulunamadı.','err');return}
   if(!row.is_owner){toast('Bu işi yalnızca iş sahibi düzenleyebilir.','err');return}
   if(row.solved){toast('Çözülen iş düzenlenemez.','err');return}
-  currentEdit=row;
-  $('ccGimEditTopic').textContent=(row.mode==='expert'?'Uzman Sorusu · ':'Topluluk Sorusu · ')+(row.topic||'');
-  $('ccGimEditBody').value=row.body||'';
-  const sim=$('ccGimEditSimulation'),s=row.simulation_data||{};
-  sim.hidden=row.topic!=='İthalat–İhracat Simülasyonu';
-  if(!sim.hidden){
-    $('ccGimEditTrade').value=s.trade_type||'';
-    $('ccGimEditGtip').value=s.gtip||'';
-    $('ccGimEditProduct').value=s.product_name||'';
-    $('ccGimEditCountry').value=s.origin_country||'';
-    $('ccGimEditQuantity').value=s.quantity||'';
-    $('ccGimEditGross').value=s.gross_kg||'';
-    $('ccGimEditAmount').value=s.amount||'';
+
+  currentEdit=row;editNewFiles=[];editExistingFiles=[];editLaunching=true;
+  try{await window.CCCommunity?.openAsk?.(row.mode)}finally{editLaunching=false}
+  ensureGrossKg();
+
+  const topicBtn=document.querySelector('.ccq-question-types button[data-topic="'+CSS.escape(row.topic)+'"]');
+  if(topicBtn)window.CCCommunity?.selectAskTopic?.(topicBtn);
+  if(row.topic!=='İthalat–İhracat Simülasyonu'){
+    const audience=document.querySelector('.ccq-audience-options button[data-ask-mode="'+CSS.escape(row.mode)+'"]');
+    if(audience)window.CCCommunity?.selectAskAudience?.(audience);
   }
-  $('ccGimEditModal').hidden=false;
-  setTimeout(()=>$('ccGimEditBody')?.focus(),30);
+
+  $('ccqAskText').value=row.body||'';
+  const sim=row.simulation_data||{};
+  if(row.topic==='İthalat–İhracat Simülasyonu'){
+    const trade=document.querySelector('.ccq-trade-types button[data-trade-type="'+CSS.escape(sim.trade_type||'')+'"]');
+    if(trade)window.CCCommunity?.selectTradeType?.(trade);
+    $('ccqSimGtip').value=sim.gtip||'';
+    $('ccqSimProductName').value=sim.product_name||'';
+    $('ccqSimCountry').value=sim.origin_country||'';
+    $('ccqSimQuantity').value=sim.quantity||'';
+    $('ccqSimGrossKg').value=sim.gross_kg||'';
+    $('ccqSimAmount').value=sim.amount||'';
+  }
+
+  $('ccqAskModal')?.classList.add('cc-gim-edit-mode');
+  if($('ccqAskOverline'))$('ccqAskOverline').textContent='İŞİ DÜZENLE';
+  if($('ccqAskTitle'))$('ccqAskTitle').textContent='İş bilgilerini güncelle';
+  if($('ccqAskCost'))$('ccqAskCost').textContent='Mevcut iş bedeli: '+Number(row.token_amount||0)+' Token · Paket değişirse yalnızca fark uygulanır.';
+  if($('ccqAskSend'))$('ccqAskSend').innerHTML='<span>✓</span> Değişiklikleri Kaydet';
+  ensureDeleteButton();
+  setupEditFilePicker();
+
+  if(Number(row.claim_count||0)>0){
+    document.querySelectorAll('.ccq-question-types button,.ccq-audience-options button').forEach(b=>{
+      b.disabled=true;b.style.opacity='.62';b.title='İş alındığı için iş türü ve konu değiştirilemez.';
+    });
+  }
+  await loadExistingEditFiles(row.job_id);
 }
-async function saveEdit(){
+async function submitEditFromAsk(){
   if(!currentEdit)return;
-  const body=$('ccGimEditBody')?.value.trim()||'';
-  if(body.length<5){toast('İş açıklamasını doldurmalısın.','err');return}
-  let simulation=null;
-  if(currentEdit.topic==='İthalat–İhracat Simülasyonu'){
-    simulation=simulationPayloadFromEdit();
-    const missing=[];
-    if(!simulation.trade_type)missing.push('İşlem Türü');
-    if(!simulation.gtip)missing.push('GTİP');
-    if(!simulation.product_name)missing.push('Ürün Ticari Tanımı');
-    if(!simulation.origin_country)missing.push('Eşyanın Geldiği Ülke');
-    if(!simulation.quantity)missing.push('Miktar');
-    if(!simulation.gross_kg)missing.push('Brüt KG');
-    if(!simulation.amount)missing.push('Tutar');
-    if(missing.length){toast('Zorunlu alanları tamamla: '+missing.join(', ')+'.','err');return}
-  }
-  const btn=$('ccGimEditSave'),old=btn.textContent;btn.disabled=true;btn.textContent='Kaydediliyor…';
+  const topic=document.querySelector('.ccq-question-types button.active')?.dataset.topic||currentEdit.topic;
+  const mode=topic==='İthalat–İhracat Simülasyonu'
+    ?'community'
+    :(document.querySelector('.ccq-audience-options button.active')?.dataset.askMode||currentEdit.mode);
+  const sim=editSimulationPayload(topic);
+  if(!validateEditForm(topic,sim))return;
+  const body=$('ccqAskText')?.value.trim()||'';
+  const btn=$('ccqAskSend'),old=btn?.innerHTML||'';
+  if(btn){btn.disabled=true;btn.textContent='Kaydediliyor…'}
+  const jobId=Number(currentEdit.job_id),newFiles=[...editNewFiles];
   try{
     const c=await client();
-    const {error}=await c.rpc('cc_question_update',{p_job_id:Number(currentEdit.job_id),p_body:body,p_simulation:simulation});
+    const {error}=await c.rpc('cc_question_update',{
+      p_job_id:jobId,p_mode:mode,p_topic:topic,p_body:body,p_simulation:sim
+    });
     if(error)throw error;
-    closeEdit();
-    toast('İş güncellendi.','ok');
+    const failed=await uploadEditFiles(jobId,newFiles);
+    window.CCCommunity?.closeAsk?.();
+    toast(failed.length?'İş güncellendi; bazı yeni belgeler yüklenemedi: '+failed.join(', '):'İş güncellendi.','ok');
     try{await window.CCCommunity?.loadFeed?.(true)}catch(_){}
     try{await window.CCCommunity?.loadJobs?.()}catch(_){}
+    try{await window.CCCommunity?.refreshTokenBalance?.()}catch(_){}
     scheduleDecorate();
   }catch(e){toast(e.message||'İş güncellenemedi.','err')}
-  finally{btn.disabled=false;btn.textContent=old}
+  finally{if(btn?.isConnected){btn.disabled=false;btn.innerHTML=old}}
+}
+async function deleteCurrentJob(){
+  if(!currentEdit)return;
+  const token=Number(currentEdit.token_amount||0);
+  const extra=Number(currentEdit.claim_count||0)>0?' Bu iş daha önce bir kullanıcı tarafından alınmış; onun çalışma alanından da kaldırılacak.':'';
+  if(!window.confirm('Bu işi silmek istediğine emin misin? İş ana akıştan ve GİM’den kaldırılacak, '+token+' Token hesabına iade edilecek.'+extra))return;
+  const jobId=Number(currentEdit.job_id);
+  const c=await client();if(!c)return;
+  let paths=[];
+  try{
+    const files=await c.rpc('cc_question_attachments_list',{p_job_id:jobId});
+    paths=(files.data||[]).map(x=>x.storage_path).filter(Boolean);
+    const {data,error}=await c.rpc('cc_question_delete',{p_job_id:jobId});
+    if(error)throw error;
+    if(paths.length){try{await c.storage.from('question-files').remove(paths)}catch(_){}}
+    const row=Array.isArray(data)?data[0]:data;
+    window.CCCommunity?.closeAsk?.();
+    toast('İş silindi. '+Number(row?.refunded_tokens||token)+' Token hesabına iade edildi.','ok');
+    try{await window.CCCommunity?.loadFeed?.(true)}catch(_){}
+    try{await window.CCCommunity?.loadJobs?.()}catch(_){}
+    try{await window.CCCommunity?.refreshTokenBalance?.()}catch(_){}
+    scheduleDecorate();
+  }catch(e){toast(e.message||'İş silinemedi.','err')}
 }
 
 function ensureGtipFields(){
@@ -385,7 +539,7 @@ function makeActions(row,card){
     btn.onclick=()=>openEdit(row.job_id);
   }else{
     btn.className='cc-gim-action cc-gim-answer';
-    btn.textContent='Yanıtla →';
+    btn.textContent='Yanıtla';
     btn.onclick=()=>goToJob(row.job_id);
   }
   actions.appendChild(btn);
@@ -402,7 +556,9 @@ function decorateCard(row){
   const ribbon=card.querySelector('.ccx-question-ribbon');
   if(ribbon){
     const label=ribbon.querySelector(':scope > span');
-    if(label)label.textContent=row.mode==='expert'?'★ UZMAN SORUSU':'● TOPLULUK SORUSU';
+    if(label)label.textContent=row.mode==='expert'?'Uzman Sorusu':'Topluluk Sorusu';
+    const hint=ribbon.querySelector(':scope > small');
+    if(hint&&!row.solved)hint.textContent='GİM üzerinden yanıtlanır.';
     const oldSolved=ribbon.querySelector('.cc-gim-solved-badge');
     if(row.solved&&!oldSolved){
       const badge=document.createElement('strong');
@@ -563,19 +719,26 @@ function wrapCommunity(){
   if(typeof c.openAsk==='function'){
     const base=c.openAsk;
     c.openAsk=function(){
+      if(!editLaunching&&currentEdit)cleanupEditState();
       const r=base.apply(this,arguments);
-      setTimeout(()=>{ensureGrossKg();if($('ccqSimGrossKg'))$('ccqSimGrossKg').value=''},20);
+      setTimeout(()=>{ensureGrossKg();if(!currentEdit&&$('ccqSimGrossKg'))$('ccqSimGrossKg').value=''},20);
       return r;
     };
   }
   if(typeof c.closeAsk==='function'){
     const base=c.closeAsk;
-    c.closeAsk=function(){if($('ccqSimGrossKg'))$('ccqSimGrossKg').value='';return base.apply(this,arguments)};
+    c.closeAsk=function(){
+      const r=base.apply(this,arguments);
+      if($('ccqSimGrossKg'))$('ccqSimGrossKg').value='';
+      cleanupEditState();
+      return r;
+    };
   }
   if(typeof c.submitAsk==='function'){
     const base=c.submitAsk;
     c.submitAsk=async function(){
       ensureGrossKg();
+      if(currentEdit)return await submitEditFromAsk();
       const sim=$('ccqSimulationFields'),gross=$('ccqSimGrossKg');
       if(sim&&!sim.hidden&&!String(gross?.value||'').trim()){
         gross?.classList.add('ccq-invalid');
@@ -608,11 +771,11 @@ function observe(){
 }
 
 function init(){
-  installStyles();ensureEditModal();ensureGrossKg();ensureGtipFields();
+  installStyles();ensureGrossKg();ensureGtipFields();
   patchRpc().catch(()=>{});
   wrapCommunity();observe();scheduleDecorate();
   window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate()},80)});
-  window.addEventListener('cc-logged-out',()=>{db=null;currentEdit=null;closeEdit()});
+  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
