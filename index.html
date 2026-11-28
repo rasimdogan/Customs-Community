@@ -6050,8 +6050,8 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
     <section class="ccx-card ccq-ask-hub">
      <div class="ccq-ask-head"><div><small>SORU & DANIŞMANLIK</small><b>Bir konuda görüş mü arıyorsun?</b></div><span id="ccTokenBalanceMini">🪙 — Token</span></div>
      <div class="ccq-ask-actions">
-      <button type="button" onclick="CCCommunity.openAsk('community')"><span class="ccq-ask-icon">💬</span><span><b>Topluluğa Sor</b><small>GTİP, mevzuat veya uygulama sorunu · 10 Token</small></span><strong>10 🪙</strong></button>
-      <button type="button" onclick="CCCommunity.openAsk('expert')"><span class="ccq-ask-icon">✓</span><span><b>Uzmana Danış</b><small>Doğrulanmış uzmanlardan profesyonel görüş · 20 Token</small></span><strong>20 🪙</strong></button>
+      <button type="button" onclick="CCCommunity.openAsk('community')"><span class="ccq-ask-icon">💬</span><span><b>Topluluğa Sor</b><small>GTİP, mevzuat veya uygulama sorularını topluluğa yönelt.</small></span></button>
+      <button type="button" onclick="CCCommunity.openAsk('expert')"><span class="ccq-ask-icon">✓</span><span><b>Uzmana Danış</b><small>Doğrulanmış uzmanlardan profesyonel görüş al.</small></span></button>
      </div>
     </section>
     <section id="ccxFeed" class="ccx-feed"><div class="ccx-loading">Akış hazırlanıyor…</div></section>
@@ -11697,5 +11697,20 @@ document.addEventListener('change',function(e){
  .ccq-ask-head{align-items:center!important}
  .ccq-ask-actions{grid-template-columns:1fr!important}
  .ccq-ask-actions>button{min-height:64px!important}
+}
+</style><style id="cc-ask-hub-finish-v10421">
+.ccq-ask-hub{margin-bottom:20px!important}
+.ccq-ask-actions>button{
+  grid-template-columns:42px minmax(0,1fr)!important;
+}
+.ccq-ask-actions small{
+  font-size:9.5px!important;
+  line-height:1.45!important;
+  color:#738899!important;
+}
+.ccq-ask-actions strong{display:none!important}
+@media(max-width:760px){
+ .ccq-ask-hub{margin-bottom:16px!important}
+ .ccq-ask-actions small{font-size:9px!important}
 }
 </style></body></html>
