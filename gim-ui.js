@@ -438,6 +438,7 @@ async function submitEditFromAsk(){
     try{await window.CCCommunity?.loadFeed?.(true)}catch(_){}
     try{await window.CCCommunity?.loadJobs?.()}catch(_){}
     try{await window.CCCommunity?.refreshTokenBalance?.()}catch(_){}
+    try{await window.CCCommunity?.refreshGimClarification?.()}catch(_){}
     scheduleDecorate();
   }catch(e){toast(e.message||'İş güncellenemedi.','err')}
   finally{if(btn?.isConnected){btn.disabled=false;if(currentEdit)btn.innerHTML=old}}
