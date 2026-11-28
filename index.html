@@ -7275,10 +7275,10 @@ window.CCCommunity=(()=>{
   queueMicrotask(observeFeedEnd)
  }
  function postHTML(p){
-  let mine=String(p.user_id)===String(uid()),name=p.display_name||p.username||'Kullanıcı',follow=!mine?`<button class="ccx-follow-mini" onclick="CCCommunity.toggleFollow('${p.user_id}')">${p.following_author?'Takiptesin':'+ Takip Et'}</button>`:'';
+  let mine=String(p.user_id)===String(uid()),name=p.display_name||p.username||'Kullanıcı';
   let question=isQuestionTopic(p.topic);return `<article class="ccx-card ccx-post ${question?'ccx-question-post':''} ${p.solved?'is-solved':''}" id="ccxPost${p.id}">
    ${question?'<div class="ccx-question-ribbon"><span>💬 SORU</span><b>'+topicIcon(p.topic)+' '+esc(p.topic)+'</b>'+(p.solved?'<strong class="ccx-solved-flag">✓ ÇÖZÜLDÜ</strong>':'<small>Yanıtlamak veya işi almak için GİM’i kullanabilirsin.</small>')+'</div>':''}
-   <div class="ccx-post-head"><button class="ccx-post-avatar-btn" onclick="CCCommunity.openUser('${p.user_id}')" aria-label="${esc(name)} profilini aç">${avatar(p.avatar_url,name,p.username)}</button><button class="ccx-user-btn" onclick="CCCommunity.openUser('${p.user_id}')"><b>${esc(name)}</b><small>@${esc(p.username||'kullanici')} · ${esc(relativeTime(p.created_at))}</small></button>${p.topic?`<span class="ccx-topic ccq-post-topic">${topicIcon(p.topic)} ${esc(p.topic)}${p.solved?' · Çözüldü ✓':''}</span>`:''}${follow}</div>
+   <div class="ccx-post-head"><button class="ccx-post-avatar-btn" onclick="CCCommunity.openUser('${p.user_id}')" aria-label="${esc(name)} profilini aç">${avatar(p.avatar_url,name,p.username)}</button><button class="ccx-user-btn" onclick="CCCommunity.openUser('${p.user_id}')"><b>${esc(name)}</b><small>@${esc(p.username||'kullanici')} · ${esc(relativeTime(p.created_at))}</small></button></div>
    <div class="ccx-post-body">${formatBody(p.body)}</div>
    ${p.image_url?`<img class="ccx-post-media" src="${esc(p.image_url)}" loading="lazy" alt="Topluluk paylaşımı">`:''}
    <div class="ccx-post-actions">
@@ -11209,7 +11209,7 @@ body.dark #ccqAskModal #ccqGtipFields{background:#182c3d!important;border-color:
 body.dark #ccqAskModal .ccq-product-heading b,body.dark #ccqAskModal .ccq-product-grid label{color:#d6e6ef}
 body.dark #ccqAskModal .ccq-product-grid input,body.dark #ccqAskModal .ccq-product-grid textarea{background:#102335!important;border-color:#496074!important;color:#e5eff7!important}
 @media(max-width:540px){#ccqAskModal .ccq-product-grid{grid-template-columns:1fr;gap:10px}}
-</style><script src="gim-ui.js?v=20261129-08"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
+</style><style id="cc-feed-clean-labels">#ccxOverlay #ccxFeed .ccx-post .ccx-follow-mini,#ccxOverlay #ccxFeed .ccx-post .ccq-post-topic{display:none!important}</style><script src="gim-ui.js?v=20261129-08"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
 /* Customs Community · Fazıl Çalışma Merkezi birleşik masaüstü/mobil düzen · 20.11.2026 */
 #view-home .cc-fcm{padding:20px 22px 17px!important;box-sizing:border-box;min-width:0;overflow:hidden}
 #view-home .cc-fcm *{box-sizing:border-box}
