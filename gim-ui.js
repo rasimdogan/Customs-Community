@@ -79,7 +79,7 @@ function installStyles(){
   }
   .cc-gim-request-card .ccx-user-btn b{font-size:17px!important;line-height:1.25!important}
   .cc-gim-request-card .ccx-user-btn small{font-size:12px!important;line-height:1.4!important}
-  .cc-gim-request-card .ccx-topic{font-size:11.5px!important;padding:7px 11px!important}
+  .cc-gim-request-card .ccx-topic{display:none!important}
   .cc-gim-request-card .ccx-post-body{
     padding:14px 18px 2px!important;
     font-size:17px!important;line-height:1.52!important;color:#314b60!important;
