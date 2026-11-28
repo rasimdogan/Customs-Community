@@ -6158,11 +6158,11 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
  <div class="ccfm-detail-kicker" id="ccfmDetailKind">İŞ DETAYI</div>
  <div class="ccfm-detail-head"><div><span id="ccfmDetailTopic"></span><h3 id="ccfmDetailTitle">İş detayı</h3></div><div class="ccfm-detail-price"><small>İŞ BEDELİ</small><strong id="ccfmDetailToken">— Token</strong></div></div>
  <div class="ccfm-detail-meta"><span id="ccfmDetailOwner">İş veren</span><span id="ccfmDetailStatus">Açık</span></div>
- <div class="ccfm-detail-body" id="ccfmDetailBody"></div><div id="ccfmDetailSimulation" class="ccfm-detail-simulation" hidden></div>
+ <div class="ccfm-detail-body" id="ccfmDetailBody"></div><div id="ccfmDetailSimulation" class="ccfm-detail-simulation" hidden></div><section id="ccGimDetailClarification" class="cc-gim-clarification" hidden></section>
  <div class="ccfm-detail-trust"><div><b>🔒 Güvenli çalışma alanı</b><small>İşi aldıktan sonra yanıt, PDF ve görsellerini tek çalışma alanından teslim edersin.</small></div><div><b>📎 Dosya desteği</b><small>PDF, JPG, PNG ve WEBP eklerini iş boyunca görüntüleyebilirsin.</small></div></div>
  <div class="ccfm-detail-actions"><button class="ccfm-attachments" id="ccfmDetailFiles">📎 Ekleri Gör</button><button class="ccfm-primary" id="ccfmDetailPrimary">İşi Al</button></div>
 </div></section>
-<section id="ccjobsAnswerModal" class="ccq-ask-modal" hidden><div class="ccq-ask-dialog"><button class="ccq-close" onclick="CCCommunity.closeJobAnswer()">×</button><small>GÜVENLİ ÇALIŞMA ALANI</small><h3 id="ccjobsAnswerTitle">İşi tamamla ve teslim et</h3><p id="ccjobsAnswerQuestion"></p><div class="ccjobs-answer-steps"><div class="ccjobs-answer-step active">1 · İş alındı</div><div class="ccjobs-answer-step active">2 · Çalışma alanı</div><div class="ccjobs-answer-step">3 · Teslim</div></div><textarea id="ccjobsAnswerText" maxlength="5000" placeholder="Çözümünü, mevzuat dayanağını veya uygulama adımlarını ayrıntılı şekilde yaz…"></textarea><div class="ccjobs-filebox"><div class="ccjobs-filebox-head"><div><b>📎 Yanıta belge veya görsel ekle</b><small>PDF, JPG, PNG veya WEBP · dosya başına en fazla 15 MB</small></div><label class="ccjobs-filepick">Dosya Seç<input id="ccjobsAnswerFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden onchange="CCCommunity.pickAnswerFiles(this)"></label></div><div id="ccjobsAnswerFileList" class="ccjobs-filelist"></div></div><div class="ccq-ask-bottom"><span>Gönderdiğinde yanıt iş sahibine teslim edilir ve ana gönderinin altında yayınlanır.</span><button id="ccjobsAnswerSend" onclick="CCCommunity.submitJobAnswer()">Yanıtı Teslim Et</button></div></div></section>
+<section id="ccjobsAnswerModal" class="ccq-ask-modal" hidden><div class="ccq-ask-dialog"><button class="ccq-close" onclick="CCCommunity.closeJobAnswer()">×</button><small>GÜVENLİ ÇALIŞMA ALANI</small><h3 id="ccjobsAnswerTitle">İşi tamamla ve teslim et</h3><p id="ccjobsAnswerQuestion"></p><div class="ccjobs-answer-steps"><div class="ccjobs-answer-step active">1 · İş alındı</div><div class="ccjobs-answer-step active">2 · Çalışma alanı</div><div class="ccjobs-answer-step">3 · Teslim</div></div><section id="ccGimWorkClarification" class="cc-gim-clarification" hidden></section><textarea id="ccjobsAnswerText" maxlength="5000" placeholder="Çözümünü, mevzuat dayanağını veya uygulama adımlarını ayrıntılı şekilde yaz…"></textarea><div class="ccjobs-filebox"><div class="ccjobs-filebox-head"><div><b>📎 Yanıta belge veya görsel ekle</b><small>PDF, JPG, PNG veya WEBP · dosya başına en fazla 15 MB</small></div><label class="ccjobs-filepick">Dosya Seç<input id="ccjobsAnswerFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden onchange="CCCommunity.pickAnswerFiles(this)"></label></div><div id="ccjobsAnswerFileList" class="ccjobs-filelist"></div></div><div class="ccq-ask-bottom"><span>Yanıtın iş sahibine GİM üzerinden teslim edilir.</span><button id="ccjobsAnswerSend" onclick="CCCommunity.submitJobAnswer()">Yanıtı Teslim Et</button></div></div></section>
     <section id="ccjobsFilesModal" class="ccq-ask-modal" hidden><div class="ccq-ask-dialog ccjobs-files-dialog"><button class="ccq-close" onclick="CCCommunity.closeJobFiles()">×</button><small>İŞ EKLERİ</small><h3>Belge ve görseller</h3><p>Soru sahibi ve yanıt verenlerin bu işe eklediği dosyalar.</p><div id="ccjobsFilesResults" class="ccjobs-files-results"><div class="ccx-loading">Dosyalar hazırlanıyor…</div></div></div></section>
 
   <section id="ccxCardLibraryPanel" class="cckl-panel" hidden>
@@ -7325,7 +7325,7 @@ window.CCCommunity=(()=>{
  async function openJobs(){if(!await ensure())return;try{await loadMe()}catch{}let layout=$('ccxSocialLayout'),page=$('ccxJobsPanel');if(layout)layout.hidden=true;if(page)page.hidden=false;$('ccxTabJobs')?.classList.add('active');currentJobsView='open';document.querySelectorAll('.ccfm-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.jobview==='open'));updateJobsViewNote();await loadJobs()}
  function leaveJobs(){let page=$('ccxJobsPanel'),layout=$('ccxSocialLayout');if(page)page.hidden=true;if(layout)layout.hidden=false;$('ccxTabJobs')?.classList.remove('active')}
  async function closeJobs(){leaveJobs();let feed=$('ccxFeed'),composer=$('ccxComposer'),askHub=document.querySelector('.ccq-ask-hub');if(feed)feed.hidden=false;if(composer)composer.hidden=false;if(askHub)askHub.hidden=false;$('ccxTabAll')?.classList.add('active');feedMode='all';try{await loadFeed(true)}catch{try{renderFeed()}catch{}}}
- function updateJobsViewNote(){let n=$('ccjobsViewNote'),k=$('ccfmSectionKicker'),t=$('ccfmSectionTitle');if(currentJobsView==='given'){if(k)k.textContent='VERDİĞİM İŞLER';if(t)t.textContent='Yayınladığınız işleri ve gelen teslimleri yönetin';if(n)n.textContent='İşlerinizin durumunu takip edin; yanıtları ana akışta inceleyip çözüm olarak kabul edebilirsiniz.'}else if(currentJobsView==='taken'){if(k)k.textContent='ALDIĞIM İŞLER';if(t)t.textContent='Aktif çalışma alanlarınız ve teslim geçmişiniz';if(n)n.textContent='Aldığınız işleri çalışma alanından tamamlayın, dosyaları ekleyin ve iş sahibine teslim edin.'}else{if(k)k.textContent='AÇIK İŞLER';if(t)t.textContent='Uzmanlığınıza uygun işleri keşfedin';if(n)n.textContent='İşi inceleyin, kapsamı ve ekleri görün; uygunsa işi alıp çalışma alanında teslim edin.'}}
+ function updateJobsViewNote(){let n=$('ccjobsViewNote'),k=$('ccfmSectionKicker'),t=$('ccfmSectionTitle');if(currentJobsView==='given'){if(k)k.textContent='VERDİĞİM İŞLER';if(t)t.textContent='Yayınladığınız işleri ve gelen teslimleri yönetin';if(n)n.textContent='İşlerinizin durumunu takip edin, ek soruları yanıtlayıp işi geri gönderin ve teslimleri inceleyin.'}else if(currentJobsView==='taken'){if(k)k.textContent='ALDIĞIM İŞLER';if(t)t.textContent='Aktif çalışma alanlarınız ve teslim geçmişiniz';if(n)n.textContent='Aldığınız işleri çalışma alanından tamamlayın, dosyaları ekleyin ve iş sahibine teslim edin.'}else{if(k)k.textContent='AÇIK İŞLER';if(t)t.textContent='Uzmanlığınıza uygun işleri keşfedin';if(n)n.textContent='İşi inceleyin, kapsamı ve ekleri görün; uygunsa işi alıp çalışma alanında teslim edin.'}}
  async function setJobsView(view,btn){currentJobsView=['open','given','taken'].includes(view)?view:'open';document.querySelectorAll('.ccfm-tabs button').forEach(x=>x.classList.toggle('active',x===btn||x.dataset.jobview===currentJobsView));jobCategory='all';jobSearch='';let q=$('ccfmSearch');if(q)q.value='';document.querySelectorAll('.ccfm-categories button').forEach(x=>x.classList.toggle('active',x.dataset.jobcat==='all'));updateJobsViewNote();await loadJobs()}
  function setJobCategory(cat,btn){jobCategory=cat||'all';document.querySelectorAll('.ccfm-categories button').forEach(x=>x.classList.toggle('active',x===btn));renderJobs()}
  function filterJobs(value){jobSearch=(value||'').trim().toLocaleLowerCase('tr-TR');renderJobs()}
@@ -7344,7 +7344,7 @@ window.CCCommunity=(()=>{
  function claimDemoJob(id){demoClaims[id]=true;closeJobDetail();toast('Örnek işi aldın. Artık “Çalışma Alanına Gir” ile teslim akışını deneyebilirsin.','ok');renderJobs()}
  function openDemoJobAnswer(id){let j=demoJobs().find(x=>x.demo_id===id);if(!j)return;let access=gimAccess(j.mode);if(!access.ok){toast(access.reason,'err');return}currentJob={id:'demo:'+id,amount:j.token_amount,mode:j.mode,demo:true};answerFiles=[];renderPickedFiles('answer');$('ccjobsAnswerQuestion').textContent=j.body;$('ccjobsAnswerText').value='';$('ccjobsAnswerModal').hidden=false}
  function openDemoFiles(){let m=$('ccjobsFilesModal'),box=$('ccjobsFilesResults');if(!m||!box)return;m.hidden=false;box.innerHTML='<div class="ccjobs-file-row"><span class="ico">📄</span><div><b>ornek-teknik-dokuman.pdf</b><small>Örnek iş eki · 428 KB</small></div><button type="button" disabled>Örnek</button></div><div class="ccjobs-file-row"><span class="ico">🖼️</span><div><b>urun-gorseli.jpg</b><small>Örnek iş eki · 216 KB</small></div><button type="button" disabled>Örnek</button></div>'}
- function jobStatus(j){if(j.solved||j.effective_status==='solved')return {key:'solved',text:'✓ Çözüldü'};let s=j.effective_status||j.status||'open';if(s==='answered')return {key:'answered',text:'Yanıtlandı'};if(s==='claimed')return {key:'claimed',text:'Teslim Alındı'};return {key:'open',text:'Açık'}}
+ function jobStatus(j){if(j.solved||j.effective_status==='solved')return {key:'solved',text:'✓ Çözüldü'};let s=j.effective_status||j.status||'open';if(s==='answered')return {key:'answered',text:'Yanıtlandı'};if(s==='awaiting_info')return {key:'awaiting_info',text:'Ek Bilgi Bekleniyor'};if(s==='info_received')return {key:'info_received',text:'Ek Bilgi İletildi'};if(s==='claimed')return {key:'claimed',text:'Teslim Alındı'};return {key:'open',text:'Açık'}}
  function gimAccess(mode){let t=my?.professional_title||window.CC_AUTH?.getProfile?.()?.professional_title||null;if(t!=='practitioner'&&t!=='expert')return {ok:false,text:'Mesleki unvan gerekli',reason:'GİM’de iş alabilmek için yönetici tarafından Uygulayıcı veya Uzman unvanı atanmalıdır.'};if(mode==='expert'&&t!=='expert')return {ok:false,text:'Yalnız Uzmanlar',reason:'Uzmana Sor işleri yalnız Uzman unvanlı kullanıcılar tarafından alınabilir.'};return {ok:true,text:'İşi Al',reason:''}}
  function marketplaceCardHTML(j,expert,mine,own,st,demo=false){let owner=esc(j.asker_name||j.username||'Kullanıcı'),kind=expert?'Uzman işi':'Topluluk işi',id=demo?("'"+j.demo_id+"'"):j.job_id,inspect=demo?('CCCommunity.openDemoJobDetail('+id+')'):('CCCommunity.openJobDetail('+j.job_id+')'),work=demo?('CCCommunity.openDemoJobAnswer('+id+')'):('CCCommunity.openJobAnswer('+j.job_id+',\''+encodeURIComponent(j.body)+'\','+j.token_amount+',\''+(expert?'expert':'community')+'\')'),access=gimAccess(expert?'expert':'community');let sideBtn=mine&&st.key!=='solved'&&st.key!=='answered'?(access.ok?'<button class="ccfm-work" onclick="'+work+'">Çalışma Alanına Gir</button>':'<button class="ccfm-work ccfm-disabled-work" onclick="ccToast(\''+esc(access.reason).replace(/'/g,"\\'")+'\',\'err\')">'+esc(access.text)+'</button>'):'<button class="ccfm-inspect" onclick="'+inspect+'">İşi İncele</button>';return '<article class="ccjobs-card '+(expert?'expert':'community')+' '+(st.key==='solved'?'solved':'')+'"><div class="ccfm-job-main"><div class="ccfm-badges"><span class="ccjobs-kind">'+(expert?'★':'●')+' '+kind+'</span><span class="ccjobs-topic">'+topicIcon(j.topic)+' '+esc(j.topic)+'</span><span class="ccjobs-status '+st.key+'">'+st.text+'</span>'+(demo?'<span class="ccjobs-demo-badge">ÖRNEK</span>':'')+'</div><h3 class="ccfm-card-title">'+esc(j.body)+'</h3><div class="ccfm-card-desc">'+(expert?'Yalnız Uzman unvanlı kullanıcıların alabileceği profesyonel iş.':'Uygulayıcı ve Uzman unvanlı kullanıcıların çalışabileceği açık iş.')+'</div><div class="ccfm-owner">'+owner+'</div><div class="ccfm-claimed">'+(mine?'Bu iş çalışma alanınızda.':(Number(j.claim_count||0)+' kişi ilgileniyor / işi aldı'))+'</div></div><aside class="ccfm-job-side"><div><small>İŞ BEDELİ</small><div><strong class="ccjobs-token">'+Number(j.token_amount||0)+' Token</strong></div></div><div>'+sideBtn+'</div></aside></article>'}
  function jobHTML(j){let expert=j.mode==='expert',mine=j.claimed_by_me||String(j.expert_claimed_by||'')===String(uid()),own=String(j.asker_id||'')===String(uid()),st=jobStatus(j);return marketplaceCardHTML(j,expert,mine,own,st,false)}
@@ -7352,13 +7352,93 @@ window.CCCommunity=(()=>{
  function openDemoJobDetail(id){let j=demoJobs().find(x=>x.demo_id===id);if(!j)return;showJobDetail(j,true)}
  function simulationDetailHTML(s){if(!s)return'';let r=[['İşlem Türü',s.trade_type],['GTİP',s.gtip],['Ürün Ticari Tanımı',s.product_name],['Eşyanın Geldiği Ülke',s.origin_country],['Miktar',s.quantity],['Tutar',s.amount]];return '<div class="ccfm-sim-title"><span>↔️</span><div><b>Simülasyon Bilgileri</b><small>İş veren tarafından girilen zorunlu bilgiler</small></div></div><div class="ccfm-sim-grid">'+r.map(x=>'<div><small>'+esc(x[0])+'</small><b>'+esc(x[1]||'—')+'</b></div>').join('')+'</div>'}
  async function loadJobSimulation(id){let b=$('ccfmDetailSimulation');if(!b)return;b.hidden=true;b.innerHTML='';try{let {data,error}=await sb.rpc('cc_question_simulation_data',{p_job_id:id});if(error||!data)return;b.innerHTML=simulationDetailHTML(data);b.hidden=false}catch{}}
- function showJobDetail(j,demo){let expert=j.mode==='expert',mine=demo?!!demoClaims[j.demo_id]:(j.claimed_by_me||String(j.expert_claimed_by||'')===String(uid())),own=demo?false:String(j.asker_id||'')===String(uid()),st=mine&&demo?{key:'claimed',text:'İş Alındı'}:jobStatus(j);currentJobDetail={...j,demo,mine,own};$('ccfmDetailKind').textContent=(expert?'UZMAN İŞİ':'TOPLULUK İŞİ')+(demo?' · ÖRNEK':'');$('ccfmDetailTopic').textContent=topicIcon(j.topic)+' '+j.topic;$('ccfmDetailTitle').textContent=j.topic==='GTİP Sor'&&j.body.startsWith('Ticari Tanım: ')?j.body.split('\n')[0].slice(14):j.body;$('ccfmDetailBody').textContent=j.body;$('ccfmDetailToken').textContent=Number(j.token_amount||0)+' Token';$('ccfmDetailOwner').textContent='İş veren: '+(j.asker_name||j.username||'Kullanıcı');$('ccfmDetailStatus').textContent=st.text;let s=$('ccfmDetailSimulation');if(s){s.hidden=true;s.innerHTML=''}if(!demo&&j.topic==='İthalat–İhracat Simülasyonu')loadJobSimulation(j.job_id);let files=$('ccfmDetailFiles');files.onclick=()=>demo?openDemoFiles():openJobFiles(j.job_id);let p=$('ccfmDetailPrimary');p.disabled=false;p.removeAttribute('title');if(own){p.textContent='İşi Yönet';p.onclick=()=>openJobPost(j.post_id)}else if(mine&&st.key!=='answered'&&st.key!=='solved'){p.textContent='Çalışma Alanına Gir';p.onclick=()=>{closeJobDetail();demo?openDemoJobAnswer(j.demo_id):openJobAnswer(j.job_id,encodeURIComponent(j.body),j.token_amount,j.mode)}}else if(st.key==='open'){let access=gimAccess(j.mode);if(access.ok){p.disabled=false;p.textContent='İşi Al';p.onclick=()=>demo?claimDemoJob(j.demo_id):claimJobFromDetail(j.job_id)}else{p.disabled=true;p.textContent=access.text;p.onclick=null;p.title=access.reason}}else{p.textContent='Ana Akışta Gör';p.onclick=()=>demo?closeJobDetail():openJobPost(j.post_id)}$('ccjobsDetailModal').hidden=false}
+
+ function gimClarificationElement(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+ let gimInfoRequestSerial=0;
+ function gimInfoStatus(state){if(!state?.active)return '';if(state.pending_any)return state.owner?'Ek bilgi isteniyor':'Ek bilgi bekleniyor';return state.rounds?.length?'Ek bilgi iletildi':''}
+ function gimInfoButton(text,fn,cls=''){const b=gimClarificationElement('button','cc-gim-info-btn '+cls,text);b.type='button';b.onclick=fn;return b}
+ function gimInfoForm(parent,placeholder,label,submit){
+   const form=gimClarificationElement('div','cc-gim-info-form');
+   const input=gimClarificationElement('textarea','cc-gim-info-text');input.rows=2;input.maxLength=3000;input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);
+   const btn=gimInfoButton(label,async()=>{const value=input.value.trim();if(!value){toast('Lütfen soruyu veya yanıtı yazın.','err');input.focus();return}btn.disabled=true;input.disabled=true;try{await submit(value)}catch(e){toast(e.message||'İşlem tamamlanamadı.','err')}finally{if(btn.isConnected){btn.disabled=false;input.disabled=false}}},'primary');
+   form.append(input,btn);parent.append(form);return input
+ }
+ async function renderGimInfo(jobId,where){
+   const isWork=where==='work',host=$(isWork?'ccGimWorkClarification':'ccGimDetailClarification');
+   if(!host)return;
+   const modal=$(isWork?'ccjobsAnswerModal':'ccjobsDetailModal');
+   const serial=String(++gimInfoRequestSerial);host.dataset.request=serial;
+   const same=()=>host.dataset.request===serial&&!modal?.hidden&&(isWork?Number(currentJob?.id)===Number(jobId):Number(currentJobDetail?.job_id)===Number(jobId));
+   host.hidden=false;host.replaceChildren(gimClarificationElement('small','cc-gim-info-muted','Ek bilgi geçmişi yükleniyor…'));
+   const delivery=$('ccjobsAnswerSend');if(isWork&&delivery)delivery.disabled=true;
+   try{
+     const {data:state,error}=await sb.rpc('cc_gim_clarification_state',{p_job_id:Number(jobId)});
+     if(!same())return;
+     if(error)throw error;
+     if(!state?.participant){host.hidden=true;host.replaceChildren();if(isWork&&delivery)delivery.disabled=true;return}
+     const rounds=state.rounds||[],pending=!!state.pending_any,ownPending=rounds.some(r=>!r.replied_at);
+     if(isWork&&delivery){delivery.disabled=!state.active||pending;delivery.title=pending?'Ek bilgi bekleniyor. İş sahibi yanıtladıktan sonra teslim edilebilir.':''}
+     if(isWork){$('ccjobsAnswerQuestion').textContent=state.body||''}
+     if(!isWork){$('ccfmDetailBody').textContent=state.body||'';const status=gimInfoStatus(state);if(status)$('ccfmDetailStatus').textContent=status}
+     host.replaceChildren();
+     const head=gimClarificationElement('div','cc-gim-info-head');
+     head.append(gimClarificationElement('b','','Ek Sorular ve Yanıtlar'),gimClarificationElement('span','cc-gim-info-state'+(pending?' pending':''),pending?(state.owner?'Yanıt bekleyen soru':'İş sahibinde'):rounds.length?'Bilgi iletildi':'Ek bilgi'));
+     host.append(head);
+     if(!rounds.length)host.append(gimClarificationElement('p','cc-gim-info-muted',state.owner?'İşi alan kullanıcı ek bilgi istediğinde burada görünecek.':'Eksik bilgileri iş sahibinden isteyebilir, yanıt geldiğinde çalışmaya devam edebilirsin.'));
+     for(const [i,r] of rounds.entries()){
+       const item=gimClarificationElement('div','cc-gim-info-round');
+       item.append(gimClarificationElement('div','cc-gim-info-meta','Soru '+(i+1)+' · '+(state.owner?r.worker_name:'Sen')+' · '+relativeTime(r.asked_at)),gimClarificationElement('div','cc-gim-info-message',r.question));
+       if(r.replied_at){
+         item.append(gimClarificationElement('div','cc-gim-info-meta cc-gim-reply-label','İş sahibinin yanıtı · '+relativeTime(r.replied_at)),gimClarificationElement('div','cc-gim-info-message cc-gim-reply',r.reply));
+       }else if(state.owner&&state.active){
+         item.append(gimClarificationElement('p','cc-gim-info-muted','Gerekirse İşi Düzenle ile ürün bilgilerini veya belgeleri güncelle. Ardından yanıtını gönder.'));
+         gimInfoForm(item,'Ek sorunun yanıtını yaz…','Yanıtla ve Geri Gönder',async value=>{
+           const {error}=await sb.rpc('cc_gim_reply_info',{p_round_id:Number(r.id),p_reply:value});if(error)throw error;
+           toast('Yanıt iletildi. İş aynı kullanıcıya geri gönderildi.','ok');
+           await loadJobs();await refreshNotificationBadge();if(!modal.hidden)await renderGimInfo(jobId,where)
+         });
+       }else item.append(gimClarificationElement('div','cc-gim-info-wait',state.active?'İş sahibinden yanıt bekleniyor.':'İş kapatıldı.'));
+       host.append(item);
+     }
+     if(state.worker&&!state.owner&&state.active&&!ownPending){
+       gimInfoForm(host,'Eksik bilgileri veya ilave sorularını yaz…','Ek Bilgi İste ve Geri Gönder',async value=>{
+         const {error}=await sb.rpc('cc_gim_ask_info',{p_job_id:Number(jobId),p_question:value});if(error)throw error;
+         toast('Ek soru iş sahibine gönderildi.','ok');
+         await loadJobs();await refreshNotificationBadge();if(!modal.hidden)await renderGimInfo(jobId,where)
+       });
+     }
+     if(state.worker&&pending&&state.active)host.append(gimClarificationElement('p','cc-gim-info-wait','Ek bilgi süreci tamamlanana kadar nihai teslim yapılamaz.'));
+     const refresh=gimInfoButton('Güncelle',()=>renderGimInfo(jobId,where),'quiet');host.append(refresh);
+   }catch(e){
+     if(!same())return;
+     host.replaceChildren(gimClarificationElement('p','cc-gim-info-muted','Ek bilgi geçmişi yüklenemedi.'),gimInfoButton('Tekrar Dene',()=>renderGimInfo(jobId,where),'quiet'));
+   }
+ }
+ async function refreshGimClarification(){
+   if(currentJobDetail&&!currentJobDetail.demo&&!$('ccjobsDetailModal')?.hidden)await renderGimInfo(currentJobDetail.job_id,'detail');
+   if(currentJob&&!currentJob.demo&&!$('ccjobsAnswerModal')?.hidden)await renderGimInfo(currentJob.id,'work');
+ }
+ async function openGimInfoNotification(postId,kind){
+   const {data:id,error}=await sb.rpc('cc_gim_job_for_post',{p_post_id:Number(postId)});
+   if(error||!id){toast('İlgili iş artık erişilebilir değil.','err');return}
+   window.CCCards?.closeLibraryView?.();
+   await openJobs();await setJobsView(kind==='gim_info_requested'?'given':'taken',null);
+   const row=currentJobRows.find(x=>Number(x.job_id)===Number(id));
+   if(row){window.CCCommunity.openJobDetail(id);return}
+   const {data:rows,error:err}=await sb.rpc('cc_question_job_context',{p_job_id:Number(id)});
+   const item=Array.isArray(rows)?rows[0]:rows;
+   if(err||!item){toast('İş bulunamadı.','err');return}
+   const fallback={...item,claimed_by_me:kind==='gim_info_returned'&&!item.solved,asker_name:'İş sahibi'};
+   currentJobRows.push(fallback);window.CCCommunity.openJobDetail(id);
+ }
+ 
+ function showJobDetail(j,demo){let expert=j.mode==='expert',mine=demo?!!demoClaims[j.demo_id]:(j.claimed_by_me||String(j.expert_claimed_by||'')===String(uid())),own=demo?false:String(j.asker_id||'')===String(uid()),st=mine&&demo?{key:'claimed',text:'İş Alındı'}:jobStatus(j);currentJobDetail={...j,demo,mine,own};$('ccfmDetailKind').textContent=(expert?'UZMAN İŞİ':'TOPLULUK İŞİ')+(demo?' · ÖRNEK':'');$('ccfmDetailTopic').textContent=topicIcon(j.topic)+' '+j.topic;$('ccfmDetailTitle').textContent=j.topic==='GTİP Sor'&&j.body.startsWith('Ticari Tanım: ')?j.body.split('\n')[0].slice(14):j.body;$('ccfmDetailBody').textContent=j.body;$('ccfmDetailToken').textContent=Number(j.token_amount||0)+' Token';$('ccfmDetailOwner').textContent='İş veren: '+(j.asker_name||j.username||'Kullanıcı');$('ccfmDetailStatus').textContent=st.text;let s=$('ccfmDetailSimulation');if(s){s.hidden=true;s.innerHTML=''}if(!demo&&j.topic==='İthalat–İhracat Simülasyonu')loadJobSimulation(j.job_id);let files=$('ccfmDetailFiles');files.onclick=()=>demo?openDemoFiles():openJobFiles(j.job_id);let p=$('ccfmDetailPrimary');p.disabled=false;p.removeAttribute('title');if(own){p.textContent='İşi Yönet';p.onclick=()=>openJobPost(j.post_id)}else if(mine&&st.key!=='answered'&&st.key!=='solved'){p.textContent='Çalışma Alanına Gir';p.onclick=()=>{closeJobDetail();demo?openDemoJobAnswer(j.demo_id):window.CCCommunity.openJobAnswer(j.job_id,encodeURIComponent(j.body),j.token_amount,j.mode)}}else if(st.key==='open'){let access=gimAccess(j.mode);if(access.ok){p.disabled=false;p.textContent='İşi Al';p.onclick=()=>demo?claimDemoJob(j.demo_id):claimJobFromDetail(j.job_id)}else{p.disabled=true;p.textContent=access.text;p.onclick=null;p.title=access.reason}}else{p.textContent='Ana Akışta Gör';p.onclick=()=>demo?closeJobDetail():openJobPost(j.post_id)}$('ccjobsDetailModal').hidden=false;const info=$('ccGimDetailClarification');if(info){info.hidden=true;info.replaceChildren()}if(!demo)renderGimInfo(j.job_id,'detail')}
  function closeJobDetail(){let m=$('ccjobsDetailModal');if(m)m.hidden=true;currentJobDetail=null}
  async function claimJobFromDetail(id){let {error}=await sb.rpc('cc_question_claim',{p_job_id:id});if(error){rpcError(error);return}closeJobDetail();toast('İş çalışma alanına eklendi. “Aldığım İşler” bölümünden devam edebilirsin.','ok');await loadJobs()}
 
  async function claimJob(id){let {error}=await sb.rpc('cc_question_claim',{p_job_id:id});if(error){rpcError(error);return}toast('İş sana alındı. Kartta şimdi “Yanıtla ve Teslim Et” butonunu kullanabilirsin.','ok');await loadJobs()}
- function openJobAnswer(id,body,amount,mode){let access=gimAccess(mode);if(!access.ok){toast(access.reason,'err');return}currentJob={id,amount,mode};answerFiles=[];renderPickedFiles('answer');$('ccjobsAnswerQuestion').textContent=decodeURIComponent(body);$('ccjobsAnswerText').value='';$('ccjobsAnswerModal').hidden=false}
- function closeJobAnswer(){$('ccjobsAnswerModal').hidden=true;currentJob=null;answerFiles=[];renderPickedFiles('answer')}
+ function openJobAnswer(id,body,amount,mode){let access=gimAccess(mode);if(!access.ok){toast(access.reason,'err');return}currentJob={id,amount,mode};answerFiles=[];renderPickedFiles('answer');$('ccjobsAnswerQuestion').textContent=decodeURIComponent(body);$('ccjobsAnswerText').value='';$('ccjobsAnswerModal').hidden=false;renderGimInfo(id,'work')}
+ function closeJobAnswer(){$('ccjobsAnswerModal').hidden=true;currentJob=null;answerFiles=[];renderPickedFiles('answer');const info=$('ccGimWorkClarification');if(info){info.hidden=true;info.replaceChildren()}const send=$('ccjobsAnswerSend');if(send){send.disabled=false;send.removeAttribute('title')}}
  async function submitJobAnswer(){if(!currentJob)return;let body=$('ccjobsAnswerText').value.trim();if(!body){toast('Yanıtını yazmalısın.','err');return}let btn=$('ccjobsAnswerSend'),job={...currentJob},files=[...answerFiles];btn.disabled=true;btn.textContent='Teslim ediliyor…';try{if(job.demo){closeJobAnswer();toast('Örnek yanıt başarıyla teslim edildi. Gerçek işlerde aynı akış veritabanına kaydedilir.','ok');return}let {data,error}=await sb.rpc('cc_question_answer',{p_job_id:job.id,p_body:body});if(error)throw error;let row=Array.isArray(data)?data[0]:data,commentId=Number(row?.comment_id||0),fails=commentId&&files.length?await uploadJobFiles(job.id,commentId,'answer',files):[];closeJobAnswer();toast(fails.length?'Yanıt teslim edildi; bazı dosyalar yüklenemedi: '+fails.join(', '):(job.mode==='expert'?'Yanıt iş sahibine teslim edildi. '+job.amount+' Token hesabına aktarıldı.':'Yanıt iş sahibine teslim edildi.'),fails.length?'err':'ok');await loadJobs();await refreshTokenBalance()}catch(e){rpcError(e)}finally{btn.disabled=false;btn.textContent='Yanıtı Teslim Et'}}
  async function openJobFiles(jobId){let m=$('ccjobsFilesModal'),box=$('ccjobsFilesResults');if(!m||!box)return;m.hidden=false;box.innerHTML='<div class="ccx-loading">Dosyalar hazırlanıyor…</div>';let {data,error}=await sb.rpc('cc_question_attachments_list',{p_job_id:jobId});if(error){box.innerHTML='<div class="ccx-empty">Dosyalar yüklenemedi.</div>';return}let rows=data||[];if(!rows.length){box.innerHTML='<div class="ccx-empty">Bu işe henüz dosya eklenmemiş.</div>';return}let items=[];for(const a of rows){let signed=await sb.storage.from('question-files').createSignedUrl(a.storage_path,600),url=signed.data?.signedUrl||'';items.push('<div class="ccjobs-file-row"><span class="ico">'+(a.mime_type==='application/pdf'?'📄':'🖼️')+'</span><div><b>'+esc(a.file_name)+'</b><small>'+(a.attachment_role==='question'?'Soru eki':'Yanıt eki')+' · '+Math.max(1,Math.round(Number(a.file_size||0)/1024))+' KB</small></div>'+(url?'<button onclick="window.open(\''+esc(url)+'\',\'_blank\',\'noopener\')">Aç</button>':'')+'</div>')}box.innerHTML=items.join('')}
  function closeJobFiles(){let m=$('ccjobsFilesModal');if(m)m.hidden=true}
@@ -7659,7 +7739,9 @@ window.CCCommunity=(()=>{
     card_accepted:`${esc(name)} gönderdiğin “${esc(n.card_title||'kartı')}” kütüphanesine aldı.`,
     mention_post:`${esc(name)} bir gönderide senden bahsetti.`,
     mention_comment:`${esc(name)} bir yorumda senden bahsetti.`,
-    class_live:`🔴 ${esc(n.comment_body||'Kayıtlı olduğun sınıf')} sınıfında canlı yayın başladı.`
+    class_live:`🔴 ${esc(n.comment_body||'Kayıtlı olduğun sınıf')} sınıfında canlı yayın başladı.`,
+    gim_info_requested:`${esc(name)} GİM işin için ek bilgi istedi.`,
+    gim_info_returned:`${esc(name)} ek sorunu yanıtladı ve GİM işini geri gönderdi.`
    }[n.kind]||`${esc(name)} Toplulukta seninle etkileşime geçti.`;
    return `<button class="ccx-notif-item ${n.read_at?'':'unread'}" onclick="CCCommunity.openNotification(${n.id},'${esc(n.kind)}','${esc(n.card_id||'')}',${n.post_id??'null'},'${esc(n.actor_id||'')}')">${avatar(n.actor_avatar_url,name,n.actor_username,'ccx-avatar')}<span class="ccx-notif-copy"><b>${text}</b><small>${esc(relativeTime(n.created_at))}</small></span>${n.read_at?'':'<span class="ccx-notif-unread"></span>'}</button>`
   }).join(''):'<div class="ccx-empty" style="padding:28px">Henüz bildirimin yok.</div>'
@@ -7688,6 +7770,7 @@ window.CCCommunity=(()=>{
   if(!await ensure())return;
   await sb.rpc('cc_community_mark_notification',{p_id:id});closeNotifications();refreshNotificationBadge();
   if(kind==='class_live'){window.CCClassDemo?.open?.();return}
+  if(['gim_info_requested','gim_info_returned'].includes(kind)&&postId){await openGimInfoNotification(postId,kind);return}
   if(kind==='card_sent'&&cardId){await window.CCCards?.openReceivedFromNotification?.(cardId);return}
   if(['post_like','post_comment','comment_heart','mention_post','mention_comment'].includes(kind)&&postId){
    window.CCCards?.closeLibraryView?.();await setFeed('all');
@@ -7710,7 +7793,7 @@ window.CCCommunity=(()=>{
   q.addEventListener('keydown',e=>{if(e.key==='Enter')searchUsers()});
   q.addEventListener('input',()=>{clearTimeout(userSearchTimer);let v=q.value.trim();if(!v){loadOnlineUsers();return}userSearchTimer=setTimeout(()=>searchUsers(),260)})
  });
- return{open,close,goTop,refresh,setFeed,loadFeed,selectTopic,openAsk,closeAsk,selectAskTopic,selectAskAudience,selectTradeType,toggleUnknownGtip,switchSimulationToGtip,submitAsk,pickQuestionFiles,pickAnswerFiles,removeJobPickedFile,refreshTokenBalance,openJobs,leaveJobs,closeJobs,loadJobs,setJobsView,setJobCategory,filterJobs,claimJob,claimDemoJob,openJobDetail,openDemoJobDetail,closeJobDetail,openDemoJobAnswer,openDemoFiles,openJobAnswer,closeJobAnswer,submitJobAnswer,openJobFiles,closeJobFiles,openJobPost,acceptSolution,formatSelection,pickPostImage,removePostImage,publish,startEdit,cancelEdit,like,toggleComments,addComment,heartComment,deleteComment,deletePost,mentionInput,pickMention,openMention,searchUsers,loadOnlineUsers,toggleFollow,openUser,openMe,loadProfilePosts,closePublicProfile,currentUserId:()=>lastPublicUser,selectUserTab,openConnections,closeConnections,openProfile,closeProfile,pickAvatar,saveProfile,openNotifications,closeNotifications,markAllNotifications,openNotification,refreshNotificationBadge,changePassword};
+ return{refreshGimClarification,open,close,goTop,refresh,setFeed,loadFeed,selectTopic,openAsk,closeAsk,selectAskTopic,selectAskAudience,selectTradeType,toggleUnknownGtip,switchSimulationToGtip,submitAsk,pickQuestionFiles,pickAnswerFiles,removeJobPickedFile,refreshTokenBalance,openJobs,leaveJobs,closeJobs,loadJobs,setJobsView,setJobCategory,filterJobs,claimJob,claimDemoJob,openJobDetail,openDemoJobDetail,closeJobDetail,openDemoJobAnswer,openDemoFiles,openJobAnswer,closeJobAnswer,submitJobAnswer,openJobFiles,closeJobFiles,openJobPost,acceptSolution,formatSelection,pickPostImage,removePostImage,publish,startEdit,cancelEdit,like,toggleComments,addComment,heartComment,deleteComment,deletePost,mentionInput,pickMention,openMention,searchUsers,loadOnlineUsers,toggleFollow,openUser,openMe,loadProfilePosts,closePublicProfile,currentUserId:()=>lastPublicUser,selectUserTab,openConnections,closeConnections,openProfile,closeProfile,pickAvatar,saveProfile,openNotifications,closeNotifications,markAllNotifications,openNotification,refreshNotificationBadge,changePassword};
 })();
 </script>
 
@@ -11209,7 +11292,31 @@ body.dark #ccqAskModal #ccqGtipFields{background:#182c3d!important;border-color:
 body.dark #ccqAskModal .ccq-product-heading b,body.dark #ccqAskModal .ccq-product-grid label{color:#d6e6ef}
 body.dark #ccqAskModal .ccq-product-grid input,body.dark #ccqAskModal .ccq-product-grid textarea{background:#102335!important;border-color:#496074!important;color:#e5eff7!important}
 @media(max-width:540px){#ccqAskModal .ccq-product-grid{grid-template-columns:1fr;gap:10px}}
-</style><style id="cc-feed-clean-labels">#ccxOverlay #ccxFeed .ccx-post .ccx-follow-mini,#ccxOverlay #ccxFeed .ccx-post .ccq-post-topic{display:none!important}</style><script src="gim-ui.js?v=20261129-08"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
+</style><style id="cc-feed-clean-labels">#ccxOverlay #ccxFeed .ccx-post .ccx-follow-mini,#ccxOverlay #ccxFeed .ccx-post .ccq-post-topic{display:none!important}</style><style id="cc-gim-clarifications">
+.cc-gim-clarification[hidden]{display:none!important}
+.cc-gim-clarification{margin:14px 0;padding:14px;border:1px solid #d4e2eb;border-radius:12px;background:#f7fafc;color:#344e60}
+.cc-gim-info-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.cc-gim-info-head b{font-size:15px!important;font-weight:750!important;color:#294b62}
+.cc-gim-info-state{padding:4px 8px;border-radius:6px;background:#e7f1f8;color:#326b93;font-size:12px;font-weight:650}
+.cc-gim-info-state.pending,.ccjobs-status.awaiting_info{background:#fff2da!important;color:#895e14!important}
+.ccjobs-status.info_received{background:#e8f5ed!important;color:#2f754c!important}
+.cc-gim-info-muted{font-size:13px!important;line-height:1.5!important;color:#677f90!important;margin:7px 0!important}
+.cc-gim-info-round{margin:10px 0;padding:12px;border:1px solid #e0e9ef;border-radius:9px;background:#fff}
+.cc-gim-info-meta{font-size:12px;font-weight:700;color:#5b7588;margin:0 0 5px}
+.cc-gim-info-message{font-size:14px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#2d4658}
+.cc-gim-reply-label{margin-top:12px;color:#397451}.cc-gim-info-message.cc-gim-reply{border-left:3px solid #8bc29c;padding:8px 10px;background:#f1f8f3;border-radius:5px}
+.cc-gim-info-form{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:10px}
+.cc-gim-clarification textarea.cc-gim-info-text{width:100%!important;min-height:65px!important;height:65px!important;padding:9px 10px!important;font-family:inherit!important;font-size:13px!important;font-weight:400!important;line-height:1.5!important;box-sizing:border-box!important;resize:vertical!important;border:1px solid #cadce7!important;border-radius:8px!important;background:#fff!important;color:#304b5e!important;margin:0!important}
+.cc-gim-info-btn{width:auto!important;min-height:36px!important;border:1px solid #cbdce7!important;border-radius:7px!important;padding:8px 12px!important;color:#315b76!important;background:#fff!important;font-family:inherit!important;font-size:13px!important;font-weight:650!important;cursor:pointer;animation:none!important;transform:none!important;box-shadow:none!important}
+.cc-gim-info-btn.primary{background:#346e94!important;color:#fff!important;border-color:#346e94!important}.cc-gim-info-btn:disabled{opacity:.55;cursor:wait}
+.cc-gim-info-btn.quiet{font-size:12px!important;min-height:28px!important;padding:4px 8px!important;margin-top:8px!important}
+.cc-gim-info-wait{color:#8b651d!important;font-size:12px!important;margin:8px 0 0!important}
+body.dark .cc-gim-clarification{background:#192d3d;color:#d3e5f3;border-color:#3b5569}
+body.dark .cc-gim-info-round,body.dark .cc-gim-clarification textarea.cc-gim-info-text{background:#102333!important;border-color:#3a5366!important;color:#e2edf5!important}
+body.dark .cc-gim-info-head b,body.dark .cc-gim-info-message,body.dark .cc-gim-info-meta{color:#d0e1ef}
+body.dark .cc-gim-info-muted{color:#aabfcf!important}body.dark .cc-gim-info-message.cc-gim-reply{background:#1d3b32}
+@media(max-width:540px){.cc-gim-clarification{padding:11px}.cc-gim-info-btn.primary{width:100%!important}}
+</style><script src="gim-ui.js?v=20261129-09"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
 /* Customs Community · Fazıl Çalışma Merkezi birleşik masaüstü/mobil düzen · 20.11.2026 */
 #view-home .cc-fcm{padding:20px 22px 17px!important;box-sizing:border-box;min-width:0;overflow:hidden}
 #view-home .cc-fcm *{box-sizing:border-box}
