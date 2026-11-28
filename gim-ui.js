@@ -189,18 +189,19 @@ function installStyles(){
   #ccGimEditSimulation>small{font-size:10px;color:#78909e}
 
   #ccjobsStructuredGtipFields{
-    display:grid;grid-template-columns:minmax(190px,.72fr) minmax(280px,1.28fr);gap:11px;
-    margin:13px 0;padding:14px;border:1px solid #cbdfe9;border-radius:13px;background:#f5fafc;
+    display:grid;grid-template-columns:minmax(180px,.85fr) minmax(220px,1.15fr);gap:10px;
+    margin:10px 0;padding:10px 11px;border:1px solid #d4e3eb;border-radius:11px;background:#f8fbfd;
   }
   #ccjobsStructuredGtipFields[hidden]{display:none!important}
-  #ccjobsStructuredGtipFields label{display:grid;gap:6px;font-size:11px;font-weight:900;color:#34566b}
-  #ccjobsStructuredGtipFields label span{display:flex;gap:4px}
+  #ccjobsStructuredGtipFields label{display:grid;gap:5px;font-size:10.5px;font-weight:850;color:#38586c}
+  #ccjobsStructuredGtipFields label span{display:flex;align-items:center;gap:4px;white-space:nowrap}
   #ccjobsStructuredGtipFields em{font-style:normal;color:#c84450}
-  #ccjobsStructuredGtipFields input,#ccjobsStructuredGtipFields textarea{
-    width:100%;box-sizing:border-box;border:1px solid #c8dae5;border-radius:10px;background:#fff;
-    padding:10px 11px;font:inherit;font-size:12.5px;color:#29495d;outline:none
+  #ccjobsStructuredGtipFields input{
+    width:100%;height:42px;box-sizing:border-box;border:1px solid #c9dbe5;border-radius:9px;background:#fff;
+    padding:0 11px;font:inherit;font-size:12px;color:#29495d;outline:none
   }
-  #ccjobsStructuredGtipFields textarea{min-height:80px;resize:vertical}
+  #ccjobsStructuredGtipFields input::placeholder{color:#8b9aa4;font-weight:600}
+  #ccjobsStructuredGtipFields input:focus{border-color:#6aa0bd;box-shadow:0 0 0 3px rgba(74,135,168,.08)}
   #ccjobsStructuredGtipFields .cc-gim-invalid,#ccqSimGrossKg.ccq-invalid{border-color:#cf5961!important;box-shadow:0 0 0 3px rgba(207,89,97,.10)!important}
 
   @media(min-width:761px){
@@ -461,7 +462,7 @@ function ensureGtipFields(){
     box.id='ccjobsStructuredGtipFields';box.hidden=true;
     box.innerHTML=
       '<label><span>Tespit Edilen GTİP <em>*</em></span><input id="ccjobsDetectedGtip" inputmode="numeric" maxlength="20" placeholder="Örn. 8504.40.95.90.00"></label>'+
-      '<label><span>Gümrük Yorum Kuralı <em>*</em></span><textarea id="ccjobsGtipBasis" maxlength="2500" placeholder="Uygulanan Gümrük Yorum Kuralını ve sınıflandırma gerekçesini yazın."></textarea></label>';
+      '<label><span>Gümrük Yorum Kuralı <em>*</em></span><input id="ccjobsGtipBasis" maxlength="160" placeholder="Örn. GYK 1 ve 6"></label>';
     answer.insertAdjacentElement('beforebegin',box);
   }
   return box;
