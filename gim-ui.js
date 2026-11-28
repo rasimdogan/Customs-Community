@@ -24,112 +24,110 @@ function installStyles(){
   const s=document.createElement('style');
   s.id='ccGimUi20261129Style';
   s.textContent=`
-  .cc-gim-request-card{
-    position:relative!important;
-    border:1px solid #e0e7ec!important;
-    border-left:4px solid #6ea5c8!important;
-    border-radius:16px!important;
-    overflow:hidden!important;
-    background:#fff!important;
-    box-shadow:0 3px 12px rgba(31,56,73,.055)!important;
+  /* Dedicated GIM layout. Scope overrides to the feed, above the legacy #ccxOverlay rules. */
+  #ccxOverlay #ccxFeed article.cc-gim-request-card{
+    --gim-accent:#286b96;--gim-line:#8bbbd7;--gim-tint:#eaf4fa;--gim-ink:#243a4b;--gim-muted:#657888;--gim-divider:#e5edf2;
+    position:relative!important;display:flex!important;flex-direction:column!important;gap:0!important;
+    padding:15px 16px 12px 18px!important;margin:0 0 12px!important;min-height:0!important;height:auto!important;
+    box-sizing:border-box!important;border:1px solid var(--gim-line)!important;border-left:4px solid var(--gim-accent)!important;
+    border-radius:12px!important;background:#fff!important;box-shadow:0 2px 7px rgba(31,56,73,.04)!important;
+    overflow:hidden!important;transform:none!important;transition:none!important;
   }
-  .cc-gim-request-card.cc-gim-expert{border-left-color:#c9a253!important}
-  .cc-gim-request-card:before{display:none!important}
-  .cc-gim-request-card .ccx-question-ribbon{display:none!important}
-
-  .cc-gim-meta-row{
-    display:flex;align-items:center;gap:7px;min-height:28px;
-    margin:16px 18px 2px;padding:0;
+  #ccxOverlay #ccxFeed article.cc-gim-request-card.cc-gim-expert{
+    --gim-accent:#956710;--gim-line:#d9b46b;--gim-tint:#fdf4df;
   }
-  .cc-gim-meta-pill{
-    display:inline-flex;align-items:center;height:27px;padding:0 9px;border-radius:999px;
-    font-size:10px;font-weight:850;line-height:1;white-space:nowrap;
+  #ccxOverlay #ccxFeed article.cc-gim-request-card:before,
+  #ccxOverlay #ccxFeed article.cc-gim-request-card:after,
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-question-ribbon,
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-topic,
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-comments{display:none!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-head{
+    display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;
+    margin:0!important;padding:0!important;min-height:0!important;border:0!important;
   }
-  .cc-gim-community .cc-gim-meta-kind{background:#edf6fb;color:#3d7190;border:1px solid #d8e9f3}
-  .cc-gim-expert .cc-gim-meta-kind{background:#fff7e8;color:#806225;border:1px solid #eadab5}
-  .cc-gim-meta-topic{background:#f4f6f8;color:#526b7b;border:1px solid #e5eaed}
-  .cc-gim-meta-status{
-    margin-left:auto;font-size:9.8px;font-weight:750;color:#8797a2;white-space:nowrap;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-avatar-btn{
+    flex:0 0 38px!important;width:38px!important;height:38px!important;padding:0!important;margin:0!important;
   }
-  .cc-gim-meta-solved{
-    margin-left:auto;background:#edf8f1;color:#34724a;border:1px solid #cce4d4!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-avatar{
+    width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;
+    border-width:1px!important;box-shadow:none!important;
   }
-
-  .cc-gim-request-card .ccx-post-head{
-    padding:11px 18px 0!important;align-items:center!important;gap:11px!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn{
+    flex:1 1 100px!important;min-width:0!important;padding:0!important;margin:0!important;text-align:left!important;
   }
-  .cc-gim-request-card .ccx-post-avatar-btn .ccx-avatar{
-    width:48px!important;height:48px!important;border-width:2px!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn b{
+    font-size:14px!important;line-height:1.3!important;font-weight:750!important;color:var(--gim-ink)!important;
   }
-  .cc-gim-request-card .ccx-user-btn{min-width:0!important}
-  .cc-gim-request-card .ccx-user-btn b{
-    font-size:15.5px!important;line-height:1.2!important;font-weight:850!important;color:#263f52!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn small{
+    font-size:11px!important;line-height:1.35!important;color:var(--gim-muted)!important;margin:2px 0 0!important;
   }
-  .cc-gim-request-card .ccx-user-btn small{
-    font-size:10.8px!important;line-height:1.35!important;color:#82919c!important;margin-top:3px!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-follow-mini{
+    flex:0 0 auto!important;font-size:11px!important;font-weight:650!important;
+    color:var(--gim-accent)!important;padding:4px 0!important;margin:0!important;background:transparent!important;border:0!important;
   }
-  .cc-gim-request-card .ccx-follow-mini{
-    margin-left:auto!important;border:0!important;background:transparent!important;color:#2d69b4!important;
-    font-size:10.5px!important;font-weight:800!important;padding:5px 3px!important;border-radius:7px!important;
-    box-shadow:none!important;transform:none!important;animation:none!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-row{
+    display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;
+    flex:0 1 auto!important;gap:4px!important;margin:0 0 0 auto!important;padding:0!important;min-height:0!important;
   }
-  .cc-gim-request-card .ccx-follow-mini:hover{
-    background:#f2f6fa!important;color:#245998!important;box-shadow:none!important;transform:none!important;animation:none!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-kind{
+    display:inline-flex!important;align-items:center!important;gap:5px!important;
+    font-size:11px!important;line-height:1.4!important;font-weight:700!important;
+    border:0!important;border-radius:5px!important;padding:4px 7px!important;
+    color:var(--gim-accent)!important;background:var(--gim-tint)!important;
   }
-  .cc-gim-request-card .ccx-topic{display:none!important}
-
-  .cc-gim-request-card .ccx-post-body{
-    margin:14px 18px 12px!important;padding:13px 15px!important;
-    border:1px solid #edf1f4!important;border-radius:11px!important;background:#f9fbfc!important;
-    font-size:15px!important;line-height:1.52!important;color:#334d5e!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-topic{
+    font-size:11px!important;font-weight:600!important;line-height:1.3!important;color:var(--gim-muted)!important;
+    padding:0 1px!important;background:transparent!important;border:0!important;
   }
-  .cc-gim-request-card .ccx-post-media{
-    margin:0 18px 12px!important;max-width:calc(100% - 36px)!important;border-radius:10px!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-body{
+    margin:13px 0 12px!important;padding:0!important;min-height:0!important;height:auto!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    color:var(--gim-ink)!important;font-size:15px!important;line-height:1.55!important;overflow-wrap:anywhere!important;
   }
-
-  .cc-gim-request-card .ccx-post-actions{
-    margin:0 18px 15px!important;padding:0!important;border:0!important;
-    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-height:36px!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-media{margin:0 0 12px!important;max-width:100%!important;border-radius:8px!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-actions{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;
+    margin:0!important;padding:9px 0 0!important;border:0!important;border-top:1px solid var(--gim-divider)!important;
+    min-height:0!important;height:auto!important;
   }
-  .cc-gim-request-card .ccx-comments{display:none!important}
-
-  .cc-gim-action{
-    border-radius:9px!important;min-width:0!important;height:36px!important;padding:0 13px!important;
-    font-family:inherit!important;font-size:11.5px!important;font-weight:850!important;line-height:1!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-footer-info{
+    display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;
+    font-size:11px!important;line-height:1.4!important;color:var(--gim-muted)!important;min-width:0!important;
+  }
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state{
+    display:inline-flex!important;align-items:center!important;gap:5px!important;font-weight:650!important;
+  }
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state:before{
+    content:'';width:6px;height:6px;border-radius:50%;background:var(--gim-accent);flex:none;
+  }
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved{color:#277444!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved:before{background:#348653}
+  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-cost{padding-left:9px;border-left:1px solid var(--gim-divider);white-space:nowrap}
+  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
-    cursor:pointer!important;animation:none!important;transform:none!important;filter:none!important;
-    box-shadow:none!important;will-change:auto!important;
-    transition:background-color .14s ease,border-color .14s ease,color .14s ease!important;
+    width:auto!important;min-width:0!important;height:33px!important;min-height:33px!important;max-height:33px!important;
+    padding:0 11px!important;margin:0 0 0 auto!important;box-sizing:border-box!important;
+    font-family:inherit!important;font-size:12px!important;font-weight:700!important;line-height:1!important;
+    border:1px solid var(--gim-line)!important;border-radius:7px!important;background:var(--gim-tint)!important;color:var(--gim-accent)!important;
+    box-shadow:none!important;transform:none!important;animation:none!important;filter:none!important;transition:none!important;cursor:pointer!important;
   }
-  .cc-gim-action:hover,.cc-gim-action:focus,.cc-gim-action:active{
-    animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;
+  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-answer{background:var(--gim-accent)!important;color:#fff!important;border-color:var(--gim-accent)!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:hover{background:var(--gim-accent)!important;color:#fff!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:focus-visible{outline:2px solid var(--gim-accent)!important;outline-offset:3px!important}
+  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action svg{width:14px!important;height:14px!important;flex:none;stroke:currentColor;fill:none}
+  body.dark #ccxOverlay #ccxFeed article.cc-gim-request-card{
+    --gim-ink:#e3edf5;--gim-muted:#a6b8c7;--gim-divider:#2c4356;--gim-accent:#92c5e6;--gim-line:#416984;--gim-tint:#213a50;background:#122438!important;
   }
-  .cc-gim-community .cc-gim-answer{
-    background:#4e82a7!important;color:#fff!important;border:1px solid #4e82a7!important;
-  }
-  .cc-gim-community .cc-gim-answer:hover{background:#447493!important;border-color:#447493!important}
-  .cc-gim-expert .cc-gim-answer{
-    background:#b78b3d!important;color:#fff!important;border:1px solid #b78b3d!important;
-  }
-  .cc-gim-expert .cc-gim-answer:hover{background:#a67d35!important;border-color:#a67d35!important}
-  .cc-gim-edit{
-    background:#fff!important;color:#496577!important;border:1px solid #d5e0e6!important;
-  }
-  .cc-gim-edit:hover{background:#f5f8fa!important;border-color:#c3d3dc!important}
-  .cc-gim-solved-button{display:none!important}
-
-  .cc-gim-request-card.is-gim-solved{
-    border-left-color:#78a989!important;
-  }
-
-  @media(max-width:760px){
-    .cc-gim-meta-row{margin:13px 13px 2px!important;flex-wrap:wrap!important}
-    .cc-gim-meta-status{width:100%;margin-left:0!important;margin-top:1px!important}
-    .cc-gim-meta-solved{margin-left:0!important}
-    .cc-gim-request-card .ccx-post-head{padding:10px 13px 0!important}
-    .cc-gim-request-card .ccx-post-body{margin:12px 13px 10px!important;padding:12px 13px!important;font-size:14.5px!important}
-    .cc-gim-request-card .ccx-post-actions{margin:0 13px 13px!important}
-    .cc-gim-action{width:auto!important}
+  body.dark #ccxOverlay #ccxFeed article.cc-gim-request-card.cc-gim-expert{--gim-accent:#e8c47a;--gim-line:#887040;--gim-tint:#3d3526}
+  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-answer,
+  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:hover{color:#142638!important}
+  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved{color:#8ed2a5!important}
+  @media(max-width:540px){
+    #ccxOverlay #ccxFeed article.cc-gim-request-card{padding:12px 12px 10px 14px!important}
+    #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-head{gap:8px!important}
+    #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-row{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;margin:0!important;gap:8px!important}
+    #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-body{margin:10px 0!important;font-size:14px!important}
+    #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action{height:36px!important;min-height:36px!important;max-height:36px!important}
   }
 
   #ccqAskModal.cc-gim-edit-mode .ccq-job-create-dialog{border:1px solid #d3e1e9!important}
@@ -225,11 +223,6 @@ function installStyles(){
     #ccqSimulationFields .ccq-sim-grid-three{grid-template-columns:1.1fr .8fr .8fr 1fr!important}
   }
   @media(max-width:760px){
-    .cc-gim-request-card .ccx-question-ribbon{margin:14px 13px 6px!important;padding:11px!important}
-    .cc-gim-request-card .ccx-post-head,.cc-gim-request-card .ccx-post-body{padding-left:14px!important;padding-right:14px!important}
-    .cc-gim-request-card .ccx-post-body{font-size:15px!important}
-    .cc-gim-request-card .ccx-post-actions{margin:10px 14px 14px!important}
-    .cc-gim-action{width:100%;font-size:12.5px}
     #ccjobsStructuredGtipFields,#ccGimEditModal .cc-gim-edit-grid{grid-template-columns:1fr}
   }`;
   document.head.appendChild(s);
@@ -534,79 +527,54 @@ async function goToJob(jobId){
 }
 
 function cardIds(){
-  return [...document.querySelectorAll('[id^="ccxPost"]')]
-    .map(el=>Number(String(el.id).replace('ccxPost','')))
-    .filter(Number.isFinite);
+  return [...document.querySelectorAll('#ccxFeed article.ccx-post[id^="ccxPost"]')]
+    .map(el=>Number(el.id.slice(7))).filter(id=>Number.isSafeInteger(id)&&id>0);
 }
-function makeActions(row,card){
+function makeActions(row,card,own){
   const actions=card.querySelector('.ccx-post-actions');
   if(!actions)return;
-  actions.innerHTML='';
-  if(row.solved){actions.style.display='none';return}
-  actions.style.removeProperty('display');
-  const own=String(row.asker_id)===String(uid());
-  const btn=document.createElement('button');
-  btn.type='button';
+  const info=document.createElement('div');info.className='cc-gim-footer-info';
+  const state=document.createElement('span');state.className='cc-gim-state'+(row.solved?' is-solved':'');
+  state.textContent=row.solved?'Çözüldü':row.status==='claimed'?'İş alındı':'Yanıt bekliyor';
+  const cost=document.createElement('span');cost.className='cc-gim-cost';cost.textContent=(row.mode==='expert'?20:10)+' Token';
+  info.append(state,cost);actions.replaceChildren(info);
+  if(row.solved)return;
+  const btn=document.createElement('button');btn.type='button';
+  btn.className='cc-gim-action '+(own?'cc-gim-edit':'cc-gim-answer');
   if(own){
-    btn.className='cc-gim-action cc-gim-edit';
-    btn.textContent='İşi Düzenle';
+    btn.innerHTML='<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5L8 21H3v-5zM13 6l5 5"/></svg> İşi Düzenle';
     btn.onclick=()=>openEdit(row.job_id);
   }else{
-    btn.className='cc-gim-action cc-gim-answer';
-    btn.textContent='GİM’de Yanıtla';
+    btn.innerHTML='Yanıtla <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
     btn.onclick=()=>goToJob(row.job_id);
   }
   actions.appendChild(btn);
 }
 function ensureMetaRow(row,card){
+  const head=card.querySelector('.ccx-post-head');if(!head)return;
   let meta=card.querySelector('.cc-gim-meta-row');
-  if(!meta){
-    meta=document.createElement('div');
-    meta.className='cc-gim-meta-row';
-    const head=card.querySelector('.ccx-post-head');
-    if(head)card.insertBefore(meta,head);else card.prepend(meta);
-  }
-  meta.innerHTML='';
-
-  const kind=document.createElement('span');
-  kind.className='cc-gim-meta-pill cc-gim-meta-kind';
-  kind.textContent=row.mode==='expert'?'Uzman Sorusu':'Topluluk Sorusu';
-
-  const topic=document.createElement('span');
-  topic.className='cc-gim-meta-pill cc-gim-meta-topic';
-  topic.textContent=(row.topic==='GTİP Sor'?'🔎 ':row.topic==='Mevzuat Sorunu'?'⚖️ ':row.topic==='Uygulamadaki Sorunlar'?'🛠️ ':row.topic==='İthalat–İhracat Simülasyonu'?'↔️ ':'')+(row.topic||'');
-
-  meta.append(kind,topic);
-
-  if(row.solved){
-    const solved=document.createElement('span');
-    solved.className='cc-gim-meta-pill cc-gim-meta-solved';
-    solved.textContent='✓ Çözüldü';
-    meta.appendChild(solved);
-  }else{
-    const status=document.createElement('span');
-    status.className='cc-gim-meta-status';
-    status.textContent='GİM üzerinden yanıtlanır';
-    meta.appendChild(status);
-  }
+  if(!meta){meta=document.createElement('div');meta.className='cc-gim-meta-row'}
+  const kind=document.createElement('span');kind.className='cc-gim-meta-kind';
+  kind.textContent=row.mode==='expert'?'GİM · Uzman Sorusu':'GİM · Topluluk Sorusu';
+  const topic=document.createElement('span');topic.className='cc-gim-meta-topic';topic.textContent=row.topic||'';
+  meta.replaceChildren(kind,topic);
+  head.appendChild(meta);
 }
 function decorateCard(row){
   const card=$('ccxPost'+row.post_id);if(!card)return;
+  const own=String(row.asker_id)===String(uid())||(!uid()&&(card.dataset.ccGimOwn==='1'||!!card.querySelector('.ccx-post-actions button[onclick*="startEdit"]')));
+  card.dataset.ccGimOwn=own?'1':'0';
+  const key=[row.job_id,row.mode,row.topic,row.status,!!row.solved,own].join('|');
+  if(card.dataset.ccGimRenderKey===key&&card.querySelector('.cc-gim-meta-row')&&card.querySelector('.cc-gim-footer-info'))return;
   card.classList.add('cc-gim-request-card');
   card.classList.toggle('cc-gim-community',row.mode!=='expert');
   card.classList.toggle('cc-gim-expert',row.mode==='expert');
   card.classList.toggle('is-gim-solved',!!row.solved);
-  card.dataset.ccGimJobId=row.job_id;
-  card.dataset.ccGimMode=row.mode||'community';
-
-  const ribbon=card.querySelector('.ccx-question-ribbon');
-  if(ribbon)ribbon.style.setProperty('display','none','important');
-
-  ensureMetaRow(row,card);
-
+  card.dataset.ccGimJobId=row.job_id;card.dataset.ccGimMode=row.mode||'community';
   const comments=card.querySelector('.ccx-comments');
-  if(comments){comments.innerHTML='';comments.style.setProperty('display','none','important')}
-  makeActions(row,card);
+  if(comments){comments.replaceChildren();comments.style.setProperty('display','none','important')}
+  ensureMetaRow(row,card);makeActions(row,card,own);
+  card.dataset.ccGimRenderKey=key;
 }
 async function decorate(){
   const ids=[...new Set(cardIds())];
@@ -800,7 +768,9 @@ function observe(){
   observer?.disconnect();
   observer=new MutationObserver(records=>{
     if(records.some(r=>r.addedNodes.length)){
-      ensureGrossKg();ensureGtipFields();wrapCommunity();scheduleDecorate();
+      ensureGrossKg();ensureGtipFields();wrapCommunity();
+      const selector='#ccxFeed article.ccx-post[id^="ccxPost"]';
+      if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))scheduleDecorate();
     }
   });
   observer.observe(document.body,{childList:true,subtree:true});
