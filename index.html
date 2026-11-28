@@ -3836,7 +3836,7 @@ html.cc-auth-pending body{overflow:hidden}.cc-auth-gate{position:fixed;inset:0;z
 
  <section class="panel cc-useradmin-list-panel">
   <div class="cc-useradmin-list-top">
-   <div><small class="cc-useradmin-kicker">KULLANICILAR</small><h3>Hesap ve GİM Yetkileri</h3><div class="muted">Mesleki unvan yalnızca buradan değiştirilebilir. “Unvan Yok” kullanıcılar GİM işlerini inceleyebilir ancak işi alamaz veya yanıtlayamaz.</div></div>
+   <div><small class="cc-useradmin-kicker">KULLANICILAR</small><h3>Kullanıcı, Üyelik ve GİM Yetkileri</h3><div class="muted">Üyelik paketi ve mesleki unvan aynı satırdan yönetilir. “Unvan Yok” kullanıcılar GİM işlerini inceleyebilir ancak işi alamaz veya yanıtlayamaz.</div></div>
    <div class="cc-useradmin-toolbar"><div class="cc-useradmin-search"><span>⌕</span><input id="ccUserAdminSearch" placeholder="Ad, kullanıcı adı veya paket ara…" oninput="CC_AUTH.filterUsers(this.value)"></div><button type="button" onclick="CC_AUTH.listUsers()">↻ Yenile</button></div>
   </div>
   <div class="cc-user-list-head"><span>Kullanıcı</span><span>Üyelik</span><span>Mesleki Unvan</span><span>Hesap / Cihaz</span><span>İşlem</span></div>
@@ -5409,6 +5409,8 @@ async function bootstrapAdmin(){let code=$id('ccSetupCode').value.trim(),u=$id('
 let ccCreatingUser=false,ccAdminUsersCache=[];
 function userAdminEsc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function membershipAdminLabel(plan){if(plan==='cards')return '<b>Kart Plus</b><small>Silver Üye</small>';if(plan==='tariff'||plan==='full')return '<b>Tarife Modülü</b><small>Gold Üye</small>';return '<b>Ücretsiz</b><small>Bronze Üye</small>'}
+function membershipAdminValue(plan){return plan==='cards'?'cards':(plan==='tariff'||plan==='full'?'tariff':'free')}
+function membershipAdminSelect(uid,plan,admin){if(admin)return '<div class="cc-user-membership-admin"><b>Yönetici Erişimi</b><small>Paket kısıtlarından bağımsız</small></div>';let v=membershipAdminValue(plan);return '<select data-user="'+uid+'" onchange="CC_AUTH.setMembershipPlan(this.dataset.user,this.value,this)"><option value="free"'+(v==='free'?' selected':'')+'>Ücretsiz · Bronze</option><option value="cards"'+(v==='cards'?' selected':'')+'>Kart Plus · Silver</option><option value="tariff"'+(v==='tariff'?' selected':'')+'>Tarife Modülü · Gold</option></select><small>'+membershipAdminLabel(plan).replace(/<[^>]+>/g,' · ').replace(/\s*·\s*·\s*/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'')+'</small>'}
 function titleAdminLabel(v){return v==='expert'?'Uzman':v==='practitioner'?'Uygulayıcı':'Unvan Yok'}
 async function createUser(){if(profile?.role!=='admin')return adminMsg('Bu işlem yalnız yönetici içindir.',true);if(ccCreatingUser)return;let first=$id('ccNewFirstName').value.trim().replace(/\s+/g,' '),last=$id('ccNewLastName').value.trim().replace(/\s+/g,' '),usernameEl=$id('ccNewUsername'),u=usernameEl.value.trim().toLowerCase(),p=$id('ccNewPassword').value,email=$id('ccNewEmail').value.trim().toLowerCase(),d=(first+' '+last).trim(),title=$id('ccNewProfessionalTitle')?.value||'';if(!first||!last||d.length<3||d.length>80){adminMsg('Lütfen Ad ve Soyad alanlarını ayrı ayrı doldurun (toplam en fazla 80 karakter).',true);$id(!first?'ccNewFirstName':'ccNewLastName').focus();return}if(!u){adminMsg('Kullanıcı adı zorunlu. Örnek: fatmanur.dogan',true);usernameEl.focus();return}if(!/^[a-z0-9._-]{3,32}$/.test(u)){adminMsg('Kullanıcı adı 3–32 karakter olmalı; boşluk veya Türkçe karakter içeremez. Örnek: fatmanur.dogan',true);usernameEl.focus();return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>160||email.endsWith('.local')){adminMsg('Geçerli bir e-posta adresi zorunlu.',true);$id('ccNewEmail').focus();return}if(p.length<8){adminMsg('Şifre en az 8 karakter olmalı.',true);$id('ccNewPassword').focus();return}let btn=$id('ccCreateUserBtn');ccCreatingUser=true;if(btn)btn.disabled=true;adminMsg('Kullanıcı oluşturuluyor…');try{let r=await api({action:'create_user',username:u,password:p,display_name:d,email},session.access_token);if(title){let sbc=await client(),set=await sbc.rpc('cc_admin_set_professional_title',{p_user_id:r.user_id,p_title:title});if(set.error)throw new Error('Kullanıcı oluşturuldu ancak mesleki unvan atanamadı: '+set.error.message)}adminMsg('✓ '+r.username+' oluşturuldu'+(title?' · '+titleAdminLabel(title):' · GİM unvanı yok')+'.');['ccNewUsername','ccNewPassword','ccNewFirstName','ccNewLastName','ccNewEmail'].forEach(id=>$id(id).value='');if($id('ccNewProfessionalTitle'))$id('ccNewProfessionalTitle').value='';await listUsers()}catch(e){adminMsg(e.message,true)}finally{ccCreatingUser=false;if(btn)btn.disabled=false}}
 function reasonText(r){return r==='different_device'?'Farklı cihaz girişi':r==='manual_admin'?'Yönetici tarafından pasif':'—'}
@@ -5422,7 +5424,7 @@ function renderUserAdminList(){
   let title=u.professional_title||'',device=admin?'Yönetici cihaz kilidi yok':(u.device_bound?'Cihaz kayıtlı':'Cihaz bekleniyor');
   return '<div class="cc-user-row '+(u.is_active?'':'is-passive')+'">'+
    '<div class="cc-user-person"><span class="cc-user-avatar">'+(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()+'</span><div><b>'+name+'</b><small>@'+username+(admin?' · Yönetici':'')+'</small></div></div>'+
-   '<div class="cc-user-membership">'+membershipAdminLabel(u.membership_plan)+'</div>'+
+   '<div class="cc-user-membership cc-user-membership-control">'+membershipAdminSelect(uid,u.membership_plan,admin)+'</div>'+
    '<div class="cc-user-title-cell"><select data-user="'+uid+'" onchange="CC_AUTH.setProfessionalTitle(this.dataset.user,this.value,this)"><option value=""'+(!title?' selected':'')+'>Unvan Yok</option><option value="practitioner"'+(title==='practitioner'?' selected':'')+'>Uygulayıcı</option><option value="expert"'+(title==='expert'?' selected':'')+'>Uzman</option></select><small>'+(title==='expert'?'Tüm GİM işleri':title==='practitioner'?'Topluluk + simülasyon':'İş alma/yanıtlama kapalı')+'</small></div>'+
    '<div class="cc-user-state"><span class="cc-user-status '+(u.is_active?'active':'passive')+'">'+(u.is_active?'● Aktif':'● Pasif')+'</span><small>'+userAdminEsc(device)+(u.status_reason?' · '+userAdminEsc(reasonText(u.status_reason)):'')+'</small></div>'+
    '<div class="cc-user-actions">'+(admin?'<span class="cc-user-admin-lock">Yönetici</span>':'<button class="'+(u.is_active?'deactivate':'activate')+'" onclick="CC_AUTH.setUserActive(\''+uid+'\','+(!u.is_active)+')">'+(u.is_active?'Pasif Yap':'Aktif Et')+'</button><button class="delete" onclick="CC_AUTH.deleteUser(\''+uid+'\',\''+username.replace(/'/g,"\\'")+'\')">Sil</button>')+'</div>'+
@@ -5431,6 +5433,7 @@ function renderUserAdminList(){
 }
 async function listUsers(){if(profile?.role!=='admin'||!session)return;let box=$id('ccUserList');if(box)box.innerHTML='<div class="cc-useradmin-empty">Kullanıcılar yükleniyor…</div>';try{let sbc=await client(),r=await sbc.rpc('cc_admin_user_management_list');if(r.error)throw r.error;ccAdminUsersCache=r.data||[];renderUserAdminList()}catch(e){if(box)box.innerHTML='<div class="cc-useradmin-empty error">'+userAdminEsc(e.message)+'</div>'}}
 function filterUsers(){renderUserAdminList()}
+async function setMembershipPlan(userId,next,el){if(profile?.role!=='admin')return;let row=ccAdminUsersCache.find(x=>String(x.user_id)===String(userId)),old=membershipAdminValue(row?.membership_plan||'free');if(!['free','cards','tariff'].includes(next))return;if(el)el.disabled=true;try{let sbc=await client(),r=await sbc.rpc('cc_admin_set_membership',{p_user_id:userId,p_plan:next});if(r.error)throw r.error;if(row)row.membership_plan=next;adminMsg('✓ Üyelik paketi '+(next==='free'?'Ücretsiz':next==='cards'?'Kart Plus':'Tarife Modülü')+' olarak güncellendi.');renderUserAdminList()}catch(e){adminMsg(e.message,true);if(el)el.value=old}finally{if(el)el.disabled=false}}
 async function setProfessionalTitle(userId,title,el){if(profile?.role!=='admin')return;let old=ccAdminUsersCache.find(x=>String(x.user_id)===String(userId))?.professional_title||'';if(el)el.disabled=true;try{let sbc=await client(),r=await sbc.rpc('cc_admin_set_professional_title',{p_user_id:userId,p_title:title||null});if(r.error)throw r.error;adminMsg('✓ Mesleki unvan '+(title?titleAdminLabel(title):'Unvan Yok')+' olarak güncellendi.');let row=ccAdminUsersCache.find(x=>String(x.user_id)===String(userId));if(row)row.professional_title=title||null;renderUserAdminList()}catch(e){adminMsg(e.message,true);if(el)el.value=old}finally{if(el)el.disabled=false}}
 async function setUserActive(userId,active){if(profile?.role!=='admin')return;let q=active?'Hesap aktif edilecek ve kayıtlı cihaz sıfırlanacak. Devam edilsin mi?':'Bu kullanıcı pasife alınacak. Devam edilsin mi?';if(!confirm(q))return;try{let r=await api({action:'set_user_active',user_id:userId,is_active:active},session.access_token);adminMsg('✓ '+r.username+' '+(active?'aktif edildi. Sonraki giriş cihazı yeniden kaydedecek.':'pasife alındı.'));await listUsers()}catch(e){adminMsg(e.message,true)}}
 async function deleteUser(userId,username){if(profile?.role!=='admin')return;if(!confirm('“'+username+'” kullanıcısı tamamen silinsin mi? Bu işlem geri alınamaz.'))return;try{let h={'Content-Type':'application/json','apikey':PUBLISHABLE_KEY,'Authorization':'Bearer '+session.access_token},res=await fetch(PROJECT_URL+'/functions/v1/cc-delete-user',{method:'POST',headers:h,body:JSON.stringify({user_id:userId})}),r=await res.json().catch(()=>({error:'Sunucu yanıtı okunamadı.'}));if(!res.ok)throw new Error(r.error||'Kullanıcı silinemedi.');adminMsg('✓ '+(r.username||username)+' silindi.');await listUsers()}catch(e){adminMsg(e.message,true)}}
@@ -5440,7 +5443,7 @@ async function logout(){clearInterval(statusTimer);try{await pushCloudState();le
 async function restore(){let raw=sessionStorage.getItem(SESSION_KEY);if(!raw)return;try{let s=JSON.parse(raw);profile=s.profile||{};await activate(s,profile)}catch(e){sessionStorage.removeItem(SESSION_KEY);msg('Oturum süresi doldu. Yeniden giriş yap.',true)}}
 function guardNav(){if(typeof window.nav!=='function')return;let base=window.nav;window.nav=function(v){if(!session){msg('Önce giriş yap.',true);return}if(['adminhub','admin','sceneadmin','mpadmin','useradmin'].includes(v)&&profile?.role!=='admin'){alert('Bu alan yalnız yöneticiye açıktır.');return}let r=base(v);if(v==='useradmin'&&profile?.role==='admin')setTimeout(listUsers,0);return r}}
 function hookSave(){if(typeof window.save!=='function')return;let base=window.save;window.save=function(){let r=base.apply(this,arguments);if(session)scheduleSync();return r}}
-window.CC_AUTH={login,logout,bootstrapAdmin,createUser,listUsers,filterUsers,setProfessionalTitle,setUserActive,deleteUser,pushCloudState,getSession:()=>session,getProfile:()=>profile,getClient:client,activate};
+window.CC_AUTH={login,logout,bootstrapAdmin,createUser,listUsers,filterUsers,setMembershipPlan,setProfessionalTitle,setUserActive,deleteUser,pushCloudState,getSession:()=>session,getProfile:()=>profile,getClient:client,activate};
 document.documentElement.classList.add('cc-auth-pending');
 document.addEventListener('DOMContentLoaded',()=>{let f=$id('ccLoginForm');if(f)f.addEventListener('submit',login);setTimeout(()=>{guardNav();hookSave();restore()},0)});
 })();
@@ -11768,4 +11771,36 @@ body.dark #view-home .cc-fcm-resume{color:#b6d6e5}
 #ccfmDetailPrimary:disabled{opacity:.66;cursor:not-allowed;background:#e9eef2!important;color:#6e808d!important}
 @media(max-width:1050px){.cc-user-create-grid{grid-template-columns:1fr 1fr}.cc-user-list-head{display:none}#view-useradmin .cc-user-row{grid-template-columns:1.25fr .8fr 1fr!important}.cc-user-state{grid-column:1/2}.cc-user-actions{grid-column:2/4;justify-content:flex-end}}
 @media(max-width:700px){.cc-useradmin-shell{margin-top:10px}.cc-user-create-grid{grid-template-columns:1fr}.cc-useradmin-list-top{align-items:stretch;flex-direction:column}.cc-useradmin-toolbar{width:100%}.cc-useradmin-search{width:auto;flex:1}#view-useradmin .cc-user-row{grid-template-columns:1fr!important;gap:8px!important}.cc-user-person,.cc-user-membership,.cc-user-title-cell,.cc-user-state,.cc-user-actions{grid-column:1!important}.cc-user-actions{justify-content:flex-start}.cc-useradmin-actions{align-items:flex-start;flex-direction:column}}
+</style><style id="cc-useradmin-readable-v10423">
+#view-useradmin .cc-useradmin-list-top h3{font-size:22px!important;line-height:1.25!important}
+#view-useradmin .cc-useradmin-list-top .muted,
+#view-useradmin .cc-useradmin-panelhead .muted{font-size:13px!important;line-height:1.55!important}
+#view-useradmin .cc-useradmin-kicker{font-size:10px!important}
+#view-useradmin .cc-user-list-head{font-size:10px!important;padding-top:14px!important;padding-bottom:9px!important}
+#view-useradmin .cc-user-row{min-height:92px!important;padding:14px 16px!important}
+#view-useradmin .cc-user-avatar{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:12px!important}
+#view-useradmin .cc-user-person b{font-size:14px!important}
+#view-useradmin .cc-user-person small{font-size:11px!important;margin-top:4px!important}
+#view-useradmin .cc-user-membership-control select,
+#view-useradmin .cc-user-title-cell select{height:42px!important;font-size:13px!important;padding:8px 11px!important}
+#view-useradmin .cc-user-membership-control>small,
+#view-useradmin .cc-user-title-cell small,
+#view-useradmin .cc-user-state small{font-size:10.5px!important;line-height:1.45!important;margin-top:5px!important}
+#view-useradmin .cc-user-state .cc-user-status{font-size:12px!important}
+#view-useradmin .cc-user-actions button{font-size:11px!important;padding:9px 11px!important}
+#view-useradmin .cc-user-admin-lock{font-size:11px!important;padding:8px 11px!important}
+#view-useradmin .cc-user-membership-admin b{display:block;font-size:13px;color:#31556e}
+#view-useradmin .cc-user-membership-admin small{display:block;font-size:10.5px!important;color:#768b9a!important;margin-top:4px}
+#view-useradmin .cc-useradmin-search input{height:42px!important;font-size:13px!important}
+#view-useradmin .cc-useradmin-search span{top:9px!important}
+#view-useradmin .cc-useradmin-toolbar>button{height:42px!important;font-size:11px!important}
+#view-useradmin .cc-user-create-grid .mp-field label{font-size:12px!important}
+#view-useradmin .cc-user-create-grid input,
+#view-useradmin .cc-user-create-grid select{height:44px!important;font-size:13px!important}
+#view-useradmin .cc-useradmin-field-note{font-size:10.5px!important;line-height:1.45!important}
+#view-useradmin .cc-useradmin-actions button{font-size:12px!important;padding:11px 15px!important}
+#view-useradmin #ccUserAdminMsg{font-size:11px!important}
+@media(max-width:1050px){
+ #view-useradmin .cc-user-row{min-height:0!important}
+}
 </style></body></html>
