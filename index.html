@@ -5998,24 +5998,22 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
  <div class="ccx-app">
   <header class="ccx-topbar gmt-header" aria-label="Gümrük Meslek Topluluğu üst menü">
  <div class="ccx-header-inner gmt-bar">
-  <button class="ccx-brand ccx-brand-link gmt-brand" type="button" onclick="CC_ACCOUNT_UI.communityHome()" title="Topluluk ana sayfası" aria-label="Gümrük Meslek Topluluğu - Ana Akış"><span class="ccx-brand-mark gmt-mark">CC</span><span class="ccx-brand-title gmt-name">Gümrük Meslek Topluluğu</span></button>
+  <button class="ccx-brand ccx-brand-link gmt-brand" type="button" onclick="CCCommunity.leaveJobs();CC_ACCOUNT_UI.communityHome()" title="Topluluk ana sayfası" aria-label="Gümrük Meslek Topluluğu - Ana Akış"><span class="ccx-brand-mark gmt-mark">CC</span><span class="ccx-brand-title gmt-name">Gümrük Meslek Topluluğu</span></button>
   <nav class="ccx-nav-groups ccx-nav-compact gmt-nav" aria-label="Ana menü">
    <div class="ccx-nav-cluster ccx-nav-social"><div class="ccx-nav-buttons">
-    <button id="ccxTabAll" class="active" type="button" onclick="CCCommunity.setFeed('all')">Ana Akış</button>
-    <button id="ccxTabFollowing" type="button" onclick="CCCommunity.setFeed('following')">Takip Ettiklerim</button>
-    <button id="ccxTabArticles" type="button" onclick="CCHub.open('articles')">Makaleler</button>
-    <button id="ccxTabNews" type="button" onclick="CCHub.open('news')">Haberler</button>
-    <button id="ccxTabWebinars" type="button" onclick="CCHub.open('webinars')">Webinar</button>
-    <button id="ccxTabClasses" type="button" onclick="CCClassDemo.open()">Sınıflar</button>
+    <button id="ccxTabAll" class="active" type="button" onclick="CCCommunity.leaveJobs();CCCommunity.setFeed('all')">Ana Akış</button>
+    <button id="ccxTabFollowing" type="button" onclick="CCCommunity.leaveJobs();CCCommunity.setFeed('following')">Takip Ettiklerim</button>
+    <button id="ccxTabArticles" type="button" onclick="CCCommunity.leaveJobs();CCHub.open('articles')">Makaleler</button>
+    <button id="ccxTabNews" type="button" onclick="CCCommunity.leaveJobs();CCHub.open('news')">Haberler</button>
+    <button id="ccxTabWebinars" type="button" onclick="CCCommunity.leaveJobs();CCHub.open('webinars')">Webinar</button>
+    <button id="ccxTabClasses" type="button" onclick="CCCommunity.leaveJobs();CCClassDemo.open()">Sınıflar</button>
    </div></div>
   </nav>
-  <div class="ccx-header-notif-bridge" aria-label="Bildirim merkezi">
-   <button id="ccxNotifBtn" class="ccx-notif-btn gmt-bell" type="button" onclick="CCCommunity.openNotifications()" aria-label="Bildirimler" title="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="ccxNotifDot" class="ccx-notif-dot"></span></button>
-  </div>
   <div class="cc94-nav-shortcuts gmt-actions">
+   <button id="ccxNotifBtn" class="ccx-notif-btn gmt-bell" type="button" onclick="CCCommunity.openNotifications()" aria-label="Bildirimler" title="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="ccxNotifDot" class="ccx-notif-dot"></span></button>
    <div class="ccx-library-frame cc-question-pool-frame"><button id="ccxTabJobs" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCommunity.openJobs()">GİM</button></div>
-   <div class="ccx-library-frame"><button id="ccxTabCards" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCards.openLibrary()">Kart Kütüphanesi</button></div>
-   <div class="ccx-library-frame cc94-education-frame"><button id="cc94TabEducation" class="ccx-card-library-entry gmt-btn gmt-btn--ghost" type="button" onclick="CC_OPEN_EDUCATION_HOME(event)">Eğitim Alanı</button></div>
+   <div class="ccx-library-frame"><button id="ccxTabCards" class="ccx-card-library-entry gmt-btn gmt-btn--primary" type="button" onclick="CCCommunity.leaveJobs();CCCards.openLibrary()">Kart Kütüphanesi</button></div>
+   <div class="ccx-library-frame cc94-education-frame"><button id="cc94TabEducation" class="ccx-card-library-entry gmt-btn gmt-btn--ghost" type="button" onclick="CCCommunity.leaveJobs();CC_OPEN_EDUCATION_HOME(event)">Eğitim Alanı</button></div>
   </div>
  </div>
 </header>
@@ -6082,7 +6080,7 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
   <div class="ccfm-hero-copy"><small>CUSTOMS COMMUNITY · FREELANCE</small><h2>Gümrük İş Merkezi</h2><p>GTİP, mevzuat, uygulama ve dış ticaret işlerini doğru kişiye ver; uzmanlığınla iş al, güvenli çalışma alanında tamamla ve teslim et.</p>
    <div class="ccfm-flow"><span><b>1</b> İşi yayınla</span><i>→</i><span><b>2</b> Eşleş / işi al</span><i>→</i><span><b>3</b> Çalış & dosya paylaş</span><i>→</i><span><b>4</b> Teslim & çözüm</span></div>
   </div>
-  <div class="ccfm-hero-actions"><button class="ccfm-newjob" onclick="CCCommunity.openAsk('community')">＋ Yeni İş Ver</button><button class="ccfm-back" onclick="CCCommunity.closeJobs()">← Topluluğa Dön</button></div>
+  <div class="ccfm-hero-actions"><button class="ccfm-newjob" onclick="CCCommunity.openAsk('community')">＋ Yeni İş Ver</button></div>
  </header>
 
  <section class="ccfm-command">
@@ -7254,13 +7252,14 @@ window.CCCommunity=(()=>{
  function removeJobPickedFile(kind,index){if(kind==='answer')answerFiles.splice(index,1);else questionFiles.splice(index,1);renderPickedFiles(kind)}
  async function uploadJobFiles(jobId,commentId,role,files){let failures=[];for(const file of files){let safe=(file.name||'dosya').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-120),path=uid()+'/'+jobId+'/'+role+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2))+'_'+safe;let up=await sb.storage.from('question-files').upload(path,file,{contentType:file.type,upsert:false});if(up.error){failures.push(file.name);continue}let reg=await sb.rpc('cc_question_attachment_add',{p_job_id:jobId,p_comment_id:commentId||null,p_role:role,p_storage_path:path,p_file_name:file.name,p_mime_type:file.type,p_file_size:file.size});if(reg.error){failures.push(file.name);try{await sb.storage.from('question-files').remove([path])}catch{}}}return failures}
  async function refreshTokenBalance(){if(!sb)return 0;let {data}=await sb.rpc('cc_token_balance');let n=Number(data||0);let a=$('ccTokenBalanceMini'),b=$('ccqAskBalance');if(a)a.textContent='🪙 '+n+' Token';if(b)b.textContent='Bakiye: '+n+' Token';return n}
- async function openAsk(mode){askMode=mode==='expert'?'expert':'community';askTopic='GTİP Sor';let m=$('ccqAskModal');if(!m)return;questionFiles=[];renderPickedFiles('question');$('#ccqAskOverline').textContent=askMode==='expert'?'UZMANA DANIŞ':'YENİ İŞ VER';$('#ccqAskTitle').textContent=askMode==='expert'?'Uzmana hangi konuda danışmak istiyorsun?':'İşin konusu nedir?';$('#ccqAskCost').textContent='Bu işlem '+(askMode==='expert'?20:10)+' Token kullanır.';$('#ccqAskText').value='';m.hidden=false;document.querySelectorAll('.ccq-question-types button').forEach((x,i)=>x.classList.toggle('active',i===0));await refreshTokenBalance()}
+ async function openAsk(mode){askMode=mode==='expert'?'expert':'community';askTopic='GTİP Sor';let m=$('ccqAskModal');if(!m)return;if(m.parentElement!==document.body)document.body.appendChild(m);questionFiles=[];renderPickedFiles('question');$('#ccqAskOverline').textContent=askMode==='expert'?'UZMANA DANIŞ':'YENİ İŞ VER';$('#ccqAskTitle').textContent=askMode==='expert'?'Uzmana hangi konuda danışmak istiyorsun?':'İşin konusu nedir?';$('#ccqAskCost').textContent='Bu işlem '+(askMode==='expert'?20:10)+' Token kullanır.';$('#ccqAskText').value='';m.hidden=false;m.style.zIndex='2147482500';document.querySelectorAll('.ccq-question-types button').forEach((x,i)=>x.classList.toggle('active',i===0));await refreshTokenBalance()}
  function closeAsk(){let m=$('ccqAskModal');if(m)m.hidden=true;questionFiles=[];renderPickedFiles('question')}
  function selectAskTopic(btn){if(!btn)return;askTopic=btn.dataset.topic||'GTİP Sor';document.querySelectorAll('.ccq-question-types button').forEach(x=>x.classList.toggle('active',x===btn))}
  async function submitAsk(){let text=$('ccqAskText')?.value.trim();if(!text){toast('Sorunu yazmalısın.','err');return}let btn=$('ccqAskSend'),files=[...questionFiles];btn.disabled=true;btn.textContent='Oluşturuluyor…';try{let {data,error}=await sb.rpc('cc_question_create',{p_mode:askMode,p_topic:askTopic,p_body:text});if(error)throw error;let row=Array.isArray(data)?data[0]:data,jobId=Number(row?.job_id||0),fails=jobId&&files.length?await uploadJobFiles(jobId,null,'question',files):[];closeAsk();toast(fails.length?'İş oluşturuldu; bazı dosyalar yüklenemedi: '+fails.join(', '):(askMode==='expert'?'İş uzman havuzuna gönderildi. 20 Token ayrıldı.':'İş topluluk havuzuna gönderildi. 10 Token kullanıldı.'),fails.length?'err':'ok');if(!$('ccxJobsPanel')?.hidden)await loadJobs();else await loadFeed(true);await refreshTokenBalance()}catch(e){rpcError(e)}finally{btn.disabled=false;btn.textContent='İşi Oluştur'}}
  let currentJob=null,currentJobsView='open',currentJobRows=[],jobCategory='all',jobSearch='',currentJobDetail=null;
  async function openJobs(){if(!await ensure())return;let layout=$('ccxSocialLayout'),page=$('ccxJobsPanel');if(layout)layout.hidden=true;if(page)page.hidden=false;$('ccxTabJobs')?.classList.add('active');currentJobsView='open';document.querySelectorAll('.ccfm-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.jobview==='open'));updateJobsViewNote();await loadJobs()}
- async function closeJobs(){let page=$('ccxJobsPanel'),layout=$('ccxSocialLayout'),feed=$('ccxFeed'),composer=$('ccxComposer'),askHub=document.querySelector('.ccq-ask-hub');if(page)page.hidden=true;if(layout)layout.hidden=false;if(feed)feed.hidden=false;if(composer)composer.hidden=false;if(askHub)askHub.hidden=false;$('ccxTabJobs')?.classList.remove('active');$('ccxTabAll')?.classList.add('active');feedMode='all';try{await loadFeed(true)}catch{try{renderFeed()}catch{}}}
+ function leaveJobs(){let page=$('ccxJobsPanel'),layout=$('ccxSocialLayout');if(page)page.hidden=true;if(layout)layout.hidden=false;$('ccxTabJobs')?.classList.remove('active')}
+ async function closeJobs(){leaveJobs();let feed=$('ccxFeed'),composer=$('ccxComposer'),askHub=document.querySelector('.ccq-ask-hub');if(feed)feed.hidden=false;if(composer)composer.hidden=false;if(askHub)askHub.hidden=false;$('ccxTabAll')?.classList.add('active');feedMode='all';try{await loadFeed(true)}catch{try{renderFeed()}catch{}}}
  function updateJobsViewNote(){let n=$('ccjobsViewNote'),k=$('ccfmSectionKicker'),t=$('ccfmSectionTitle');if(currentJobsView==='given'){if(k)k.textContent='VERDİĞİM İŞLER';if(t)t.textContent='Yayınladığınız işleri ve gelen teslimleri yönetin';if(n)n.textContent='İşlerinizin durumunu takip edin; yanıtları ana akışta inceleyip çözüm olarak kabul edebilirsiniz.'}else if(currentJobsView==='taken'){if(k)k.textContent='ALDIĞIM İŞLER';if(t)t.textContent='Aktif çalışma alanlarınız ve teslim geçmişiniz';if(n)n.textContent='Aldığınız işleri çalışma alanından tamamlayın, dosyaları ekleyin ve iş sahibine teslim edin.'}else{if(k)k.textContent='AÇIK İŞLER';if(t)t.textContent='Uzmanlığınıza uygun işleri keşfedin';if(n)n.textContent='İşi inceleyin, kapsamı ve ekleri görün; uygunsa işi alıp çalışma alanında teslim edin.'}}
  async function setJobsView(view,btn){currentJobsView=['open','given','taken'].includes(view)?view:'open';document.querySelectorAll('.ccfm-tabs button').forEach(x=>x.classList.toggle('active',x===btn||x.dataset.jobview===currentJobsView));jobCategory='all';jobSearch='';let q=$('ccfmSearch');if(q)q.value='';document.querySelectorAll('.ccfm-categories button').forEach(x=>x.classList.toggle('active',x.dataset.jobcat==='all'));updateJobsViewNote();await loadJobs()}
  function setJobCategory(cat,btn){jobCategory=cat||'all';document.querySelectorAll('.ccfm-categories button').forEach(x=>x.classList.toggle('active',x===btn));renderJobs()}
@@ -7642,7 +7641,7 @@ window.CCCommunity=(()=>{
   q.addEventListener('keydown',e=>{if(e.key==='Enter')searchUsers()});
   q.addEventListener('input',()=>{clearTimeout(userSearchTimer);let v=q.value.trim();if(!v){loadOnlineUsers();return}userSearchTimer=setTimeout(()=>searchUsers(),260)})
  });
- return{open,close,goTop,refresh,setFeed,loadFeed,selectTopic,openAsk,closeAsk,selectAskTopic,submitAsk,pickQuestionFiles,pickAnswerFiles,removeJobPickedFile,refreshTokenBalance,openJobs,closeJobs,loadJobs,setJobsView,setJobCategory,filterJobs,claimJob,claimDemoJob,openJobDetail,openDemoJobDetail,closeJobDetail,openDemoJobAnswer,openDemoFiles,openJobAnswer,closeJobAnswer,submitJobAnswer,openJobFiles,closeJobFiles,openJobPost,acceptSolution,formatSelection,pickPostImage,removePostImage,publish,startEdit,cancelEdit,like,toggleComments,addComment,heartComment,deleteComment,deletePost,mentionInput,pickMention,openMention,searchUsers,loadOnlineUsers,toggleFollow,openUser,openMe,loadProfilePosts,closePublicProfile,currentUserId:()=>lastPublicUser,selectUserTab,openConnections,closeConnections,openProfile,closeProfile,pickAvatar,saveProfile,openNotifications,closeNotifications,markAllNotifications,openNotification,refreshNotificationBadge,changePassword};
+ return{open,close,goTop,refresh,setFeed,loadFeed,selectTopic,openAsk,closeAsk,selectAskTopic,submitAsk,pickQuestionFiles,pickAnswerFiles,removeJobPickedFile,refreshTokenBalance,openJobs,leaveJobs,closeJobs,loadJobs,setJobsView,setJobCategory,filterJobs,claimJob,claimDemoJob,openJobDetail,openDemoJobDetail,closeJobDetail,openDemoJobAnswer,openDemoFiles,openJobAnswer,closeJobAnswer,submitJobAnswer,openJobFiles,closeJobFiles,openJobPost,acceptSolution,formatSelection,pickPostImage,removePostImage,publish,startEdit,cancelEdit,like,toggleComments,addComment,heartComment,deleteComment,deletePost,mentionInput,pickMention,openMention,searchUsers,loadOnlineUsers,toggleFollow,openUser,openMe,loadProfilePosts,closePublicProfile,currentUserId:()=>lastPublicUser,selectUserTab,openConnections,closeConnections,openProfile,closeProfile,pickAvatar,saveProfile,openNotifications,closeNotifications,markAllNotifications,openNotification,refreshNotificationBadge,changePassword};
 })();
 </script>
 
@@ -11533,5 +11532,26 @@ body.dark #view-home .cc-fcm-resume{color:#b6d6e5}
  #ccxCardLibraryPanel .cckl-toolbar>button{order:1;margin-left:auto}
  #ccxCardLibraryPanel #ccklPdfTools:not([hidden]){flex:1 0 100%;order:2;width:100%;justify-content:flex-start}
  #ccxCardLibraryPanel .cckl-toolbar button{font-size:12px!important;padding:8px 10px!important}
+}
+
+/* V104.15 · Header restore + GİM navigation */
+#ccxOverlay header.gmt-header>.gmt-bar{
+ gap:26px!important;max-width:1680px!important;padding-left:30px!important;padding-right:30px!important
+}
+#ccxOverlay header.gmt-header nav.gmt-nav{flex:1 1 auto!important;min-width:0!important}
+#ccxOverlay header.gmt-header .gmt-actions{
+ display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:12px!important;margin-left:0!important
+}
+#ccxOverlay header.gmt-header .gmt-actions>.gmt-bell{
+ order:0!important;margin:0!important;flex:0 0 40px!important;width:40px!important;height:40px!important
+}
+#ccxOverlay header.gmt-header .gmt-actions>.ccx-library-frame{order:1!important}
+#ccxOverlay header.gmt-header .gmt-actions>.cc94-education-frame{order:3!important}
+#ccxOverlay header.gmt-header .gmt-actions .cc-question-pool-frame{order:1!important}
+#ccxOverlay header.gmt-header .gmt-actions .cc-question-pool-frame + .ccx-library-frame{order:2!important}
+#ccqAskModal.ccq-ask-modal{z-index:2147482500!important}
+@media(max-width:1180px){
+ #ccxOverlay header.gmt-header>.gmt-bar{gap:16px!important;padding-left:18px!important;padding-right:18px!important}
+ #ccxOverlay header.gmt-header .gmt-actions{gap:8px!important}
 }
 </style></body></html>
