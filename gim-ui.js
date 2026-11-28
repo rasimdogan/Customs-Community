@@ -29,59 +29,89 @@ function installStyles(){
     border:2px solid transparent!important;
     border-radius:22px!important;
     overflow:hidden!important;
-    box-shadow:0 8px 26px rgba(26,63,89,.08)!important;
+    background:#fff!important;
+    box-shadow:0 8px 24px rgba(24,62,90,.075)!important;
   }
-  .cc-gim-request-card.cc-gim-community{
-    border-color:#4898c7!important;
-    background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)!important;
-  }
-  .cc-gim-request-card.cc-gim-expert{
-    border-color:#d2a33d!important;
-    background:linear-gradient(180deg,#fffefb 0%,#fffdfa 100%)!important;
-  }
+  .cc-gim-request-card.cc-gim-community{border-color:#6faed6!important}
+  .cc-gim-request-card.cc-gim-expert{border-color:#d9b155!important}
   .cc-gim-request-card:before{
-    content:'';display:block;height:6px;position:absolute;left:-1px;right:-1px;top:-1px;z-index:2;
+    content:'';display:block;height:5px;position:absolute;left:-1px;right:-1px;top:-1px;z-index:2;
   }
-  .cc-gim-request-card.cc-gim-community:before{background:#3687b7}
-  .cc-gim-request-card.cc-gim-expert:before{background:#c89225}
+  .cc-gim-request-card.cc-gim-community:before{background:#438bb8}
+  .cc-gim-request-card.cc-gim-expert:before{background:#bd8b2a}
+
   .cc-gim-request-card .ccx-question-ribbon{
-    margin:22px 22px 8px!important;padding:13px 16px!important;border-radius:13px!important;
-    min-height:52px!important;box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:auto auto minmax(220px,1fr)!important;
+    align-items:center!important;
+    gap:16px!important;
+    margin:18px 18px 8px!important;
+    padding:13px 16px!important;
+    min-height:64px!important;
+    box-sizing:border-box!important;
+    border-radius:15px!important;
   }
   .cc-gim-request-card.cc-gim-community .ccx-question-ribbon{
-    background:#eaf6fd!important;border:1px solid #b8dced!important;color:#285d7d!important;
+    background:#edf7fd!important;border:1px solid #bfdeee!important;color:#315d78!important;
   }
   .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon{
-    background:#fff6df!important;border:1px solid #ead29b!important;color:#7b5b1f!important;
+    background:#fff7e7!important;border:1px solid #ead7a9!important;color:#755a26!important;
   }
   .cc-gim-request-card .ccx-question-ribbon>span{
-    font-size:11px!important;font-weight:950!important;letter-spacing:.08em!important;padding:7px 10px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    min-height:40px!important;padding:0 15px!important;border-radius:11px!important;
+    font-size:11.5px!important;font-weight:950!important;letter-spacing:.035em!important;white-space:nowrap!important;
   }
-  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon>span{background:#357ca6!important;color:#fff!important}
-  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>span{background:#b98017!important;color:#fff!important}
-  .cc-gim-request-card .ccx-question-ribbon>b{font-size:14px!important;font-weight:850!important}
-  .cc-gim-request-card .ccx-question-ribbon>small{font-size:11px!important;line-height:1.4!important}
-  .cc-gim-request-card .ccx-post-head{padding-left:22px!important;padding-right:22px!important}
+  .cc-gim-request-card.cc-gim-community .ccx-question-ribbon>span{background:#417fa9!important;color:#fff!important}
+  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>span{background:#b9811f!important;color:#fff!important}
+  .cc-gim-request-card .ccx-question-ribbon>b{
+    font-size:16px!important;font-weight:900!important;line-height:1.25!important;white-space:nowrap!important;
+    color:#31516a!important;
+  }
+  .cc-gim-request-card.cc-gim-expert .ccx-question-ribbon>b{color:#765724!important}
+  .cc-gim-request-card .ccx-question-ribbon>small{
+    justify-self:end!important;max-width:470px!important;text-align:right!important;
+    font-size:11.5px!important;font-weight:700!important;line-height:1.45!important;color:#647f91!important;
+  }
+
+  .cc-gim-request-card .ccx-post-head{
+    padding:8px 18px 0!important;align-items:center!important;
+  }
   .cc-gim-request-card .ccx-user-btn b{font-size:17px!important;line-height:1.25!important}
   .cc-gim-request-card .ccx-user-btn small{font-size:12px!important;line-height:1.4!important}
-  .cc-gim-request-card .ccx-topic{font-size:12px!important;padding:8px 12px!important}
+  .cc-gim-request-card .ccx-topic{font-size:11.5px!important;padding:7px 11px!important}
   .cc-gim-request-card .ccx-post-body{
-    font-size:17px!important;line-height:1.58!important;padding-left:22px!important;padding-right:22px!important;
-    color:#314b60!important;
+    padding:14px 18px 2px!important;
+    font-size:17px!important;line-height:1.52!important;color:#314b60!important;
   }
   .cc-gim-request-card .ccx-post-actions{
-    margin:14px 22px 18px!important;padding:14px 0 0!important;border-top:1px solid #e1e9ee!important;
+    margin:14px 18px 18px!important;padding:14px 0 0!important;
+    border-top:1px solid #e3eaef!important;
     display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;
+    min-height:52px!important;
   }
   .cc-gim-request-card .ccx-comments{display:none!important}
+
   .cc-gim-action{
-    border:0;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:850;cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:118px;
+    border:0!important;border-radius:12px!important;
+    min-width:150px!important;height:46px!important;padding:0 18px!important;
+    font-family:inherit!important;font-size:13.5px!important;font-weight:900!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+    cursor:pointer!important;
+    animation:none!important;transform:none!important;filter:none!important;
+    transition:background-color .14s ease,border-color .14s ease,color .14s ease!important;
+    box-shadow:none!important;will-change:auto!important;
   }
-  .cc-gim-community .cc-gim-answer{background:#327ca8;color:#fff}
-  .cc-gim-expert .cc-gim-answer{background:#bb841b;color:#fff}
-  .cc-gim-edit{background:#eef4f7;color:#35566d;border:1px solid #cadbe5}
-  .cc-gim-solved-button{background:#e9f7ee;color:#247143;border:1px solid #b9ddc5;cursor:default}
+  .cc-gim-action:hover,.cc-gim-action:focus,.cc-gim-action:active{
+    animation:none!important;transform:none!important;filter:none!important;box-shadow:none!important;
+  }
+  .cc-gim-community .cc-gim-answer{background:#477fa9!important;color:#fff!important}
+  .cc-gim-community .cc-gim-answer:hover{background:#3c7097!important;color:#fff!important}
+  .cc-gim-expert .cc-gim-answer{background:#b98424!important;color:#fff!important}
+  .cc-gim-expert .cc-gim-answer:hover{background:#a4741e!important;color:#fff!important}
+  .cc-gim-edit{background:#eef4f7!important;color:#35566d!important;border:1px solid #cadbe5!important}
+  .cc-gim-edit:hover{background:#e4edf2!important;border-color:#b8cedb!important;color:#2f526a!important}
+  .cc-gim-solved-button{background:#e9f7ee!important;color:#247143!important;border:1px solid #b9ddc5!important;cursor:default!important}
   .cc-gim-solved-badge{
     display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 10px;
     background:#e7f7ec;color:#277244;border:1px solid #b6ddc3;font-size:10.5px;font-weight:900;white-space:nowrap;
@@ -276,7 +306,7 @@ function ensureGtipFields(){
     box.id='ccjobsStructuredGtipFields';box.hidden=true;
     box.innerHTML=
       '<label><span>Tespit Edilen GTİP <em>*</em></span><input id="ccjobsDetectedGtip" inputmode="numeric" maxlength="20" placeholder="Örn. 8504.40.95.90.00"></label>'+
-      '<label><span>Dayanak <em>*</em></span><textarea id="ccjobsGtipBasis" maxlength="2500" placeholder="İzahname, tarife pozisyonu metni, fasıl notu, BTI/GYK veya diğer dayanağı yazın."></textarea></label>';
+      '<label><span>Gümrük Yorum Kuralı <em>*</em></span><textarea id="ccjobsGtipBasis" maxlength="2500" placeholder="Uygulanan Gümrük Yorum Kuralını ve sınıflandırma gerekçesini yazın."></textarea></label>';
     answer.insertAdjacentElement('beforebegin',box);
   }
   return box;
@@ -452,7 +482,7 @@ async function showDelivery(jobId,row){
     };
     if(row?.topic==='GTİP Sor'){
       add('Tespit Edilen GTİP',d.detected_gtip||'—');
-      add('Dayanak',d.basis||'—');
+      add('Gümrük Yorum Kuralı',d.basis||'—');
       add('Değerlendirme',d.answer_body||'—',true);
     }else{
       add('Değerlendirme',d.answer_body||'—',true);
@@ -509,10 +539,10 @@ function wrapCommunity(){
         let bad=false;
         if(digits.length<4||digits.length>12){g?.classList.add('cc-gim-invalid');bad=true}else g?.classList.remove('cc-gim-invalid');
         if(basis.length<5){b?.classList.add('cc-gim-invalid');bad=true}else b?.classList.remove('cc-gim-invalid');
-        if(bad){toast('Tespit Edilen GTİP ve Dayanak alanları zorunludur.','err');return}
+        if(bad){toast('Tespit Edilen GTİP ve Gümrük Yorum Kuralı alanları zorunludur.','err');return}
         if(!body){toast('Değerlendirme alanını doldurmalısın.','err');return}
         const original=answer.value;
-        answer.value='Tespit Edilen GTİP: '+digits+'\nDayanak: '+basis+'\n\nDeğerlendirme:\n'+body;
+        answer.value='Tespit Edilen GTİP: '+digits+'\nGümrük Yorum Kuralı: '+basis+'\n\nDeğerlendirme:\n'+body;
         try{
           const result=await base.apply(this,arguments);
           scheduleDecorate();
