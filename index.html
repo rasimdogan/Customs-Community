@@ -10964,31 +10964,6 @@ window.CC_ACCOUNT_UI={
  background:#2f6690!important;background-image:none!important;color:#fff!important;border-color:#2f6690!important;
 }
 
-/* V104.13 · Bildirim düğmesi Sınıflar ↔ İş Pazarı arasında dengeli hizalama */
-#ccxOverlay header.gmt-header>.gmt-bar{gap:0!important}
-#ccxOverlay header.gmt-header nav.gmt-nav{flex:0 1 auto!important}
-#ccxOverlay header.gmt-header .ccx-header-notif-bridge{
- display:flex!important;flex:0 0 64px!important;align-items:center!important;justify-content:center!important;
- align-self:center!important;width:64px!important;min-width:64px!important;height:40px!important;margin:0!important;padding:0!important
-}
-#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell{
- display:grid!important;position:relative!important;place-items:center!important;
- width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;
- margin:0!important;padding:0!important;background:#fff!important;border:1px solid var(--gmt-line)!important;
- border-radius:10px!important;color:var(--gmt-muted)!important;box-shadow:none!important;font-size:0!important
-}
-#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell:hover{background:#f1f5f9!important}
-#ccxOverlay header.gmt-header .ccx-header-notif-bridge .gmt-bell svg{width:20px!important;height:20px!important}
-#ccxOverlay header.gmt-header .gmt-actions{margin-left:0!important;gap:10px!important}
-@media(max-width:1180px){
- #ccxOverlay header.gmt-header .ccx-header-notif-bridge{flex-basis:52px!important;width:52px!important;min-width:52px!important}
-}
-@media(max-width:720px){
- #ccxOverlay header.gmt-header .ccx-header-notif-bridge{
-  order:2!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;margin-left:auto!important
- }
- #ccxOverlay header.gmt-header .gmt-actions{order:2!important;margin-left:0!important}
-}
 </style><script id="gmt-class-shared-header-v10409">
 (function(){
  const CLASS_ID='ccClassDemo',SOURCE_ID='ccxOverlay';
@@ -11536,9 +11511,10 @@ body.dark #view-home .cc-fcm-resume{color:#b6d6e5}
 
 /* V104.15 · Header restore + GİM navigation */
 #ccxOverlay header.gmt-header>.gmt-bar{
- gap:26px!important;max-width:1680px!important;padding-left:30px!important;padding-right:30px!important
+ gap:0!important;max-width:1680px!important;padding-left:30px!important;padding-right:30px!important
 }
-#ccxOverlay header.gmt-header nav.gmt-nav{flex:1 1 auto!important;min-width:0!important}
+#ccxOverlay header.gmt-header .gmt-brand{margin-right:26px!important}
+#ccxOverlay header.gmt-header nav.gmt-nav{flex:1 1 auto!important;min-width:0!important;margin-right:12px!important}
 #ccxOverlay header.gmt-header .gmt-actions{
  display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:12px!important;margin-left:0!important
 }
@@ -11551,7 +11527,9 @@ body.dark #view-home .cc-fcm-resume{color:#b6d6e5}
 #ccxOverlay header.gmt-header .gmt-actions .cc-question-pool-frame + .ccx-library-frame{order:2!important}
 #ccqAskModal.ccq-ask-modal{z-index:2147482500!important}
 @media(max-width:1180px){
- #ccxOverlay header.gmt-header>.gmt-bar{gap:16px!important;padding-left:18px!important;padding-right:18px!important}
+ #ccxOverlay header.gmt-header>.gmt-bar{padding-left:18px!important;padding-right:18px!important}
+ #ccxOverlay header.gmt-header .gmt-brand{margin-right:16px!important}
+ #ccxOverlay header.gmt-header nav.gmt-nav{margin-right:8px!important}
  #ccxOverlay header.gmt-header .gmt-actions{gap:8px!important}
 }
 </style></body></html>
