@@ -164,6 +164,7 @@ const $=id=>document.getElementById(id);
 let db=null,decorateTimer=null,lastDetailJobId=null;
 
 function toast(message,type='err'){
+  if(typeof window.ccGimTopToast==='function'){window.ccGimTopToast(message,type);return}
   try{if(typeof window.ccToast==='function'){window.ccToast(message,type,4500);return}}catch(_){}
   window.alert(message);
 }
@@ -288,7 +289,7 @@ async function installRpcPatch(){
   client.rpc=function(name,args,options){
     if(name==='cc_question_create'&&args?.p_simulation){
       ensureSimulationGrossKg();
-      const gross=$('ccqSimGrossKg')?.value?.trim()||'';
+      const gross=String(args.p_simulation.gross_kg||window.__ccGimGrossSubmitting||$('ccqSimGrossKg')?.value||'').trim();
       args={...args,p_simulation:{...args.p_simulation,gross_kg:gross}};
     }
     return base(name,args,options);
@@ -432,7 +433,7 @@ function wrapCommunity(){
     const base=c.openAsk;
     c.openAsk=function(){
       const r=base.apply(this,arguments);
-      setTimeout(()=>{ensureSimulationGrossKg();const x=$('ccqSimGrossKg');if(x)x.value=''},20);
+      ensureSimulationGrossKg();
       return r;
     };
   }
@@ -450,7 +451,9 @@ function wrapCommunity(){
         if(!value){gross?.classList.add('ccq-invalid');toast('Zorunlu alanları tamamla: Brüt KG.');return}
         gross?.classList.remove('ccq-invalid');
       }
-      return await base.apply(this,arguments);
+      const previous=window.__ccGimGrossSubmitting;
+      window.__ccGimGrossSubmitting=String(gross?.value||previous||'').trim();
+      try{await installRpcPatch();return await base.apply(this,arguments)}finally{window.__ccGimGrossSubmitting=previous}
     };
   }
   if(typeof c.openJobDetail==='function'){
