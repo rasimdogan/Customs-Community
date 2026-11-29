@@ -6119,7 +6119,7 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
      </div>
     </section>
     <section class="ccx-card ccq-ask-hub">
-     <div class="ccq-ask-head"><div><small>SORU & DANIŞMANLIK</small><b>Bir konuda görüş mü arıyorsun?</b></div><span id="ccTokenBalanceMini">🪙 — Token</span></div>
+     <div class="ccq-ask-head"><div><small>SORU & DANIŞMANLIK</small><b>Bir konuda görüş mü arıyorsun?</b></div><span id="ccTokenBalanceMini" role="button" tabindex="0" aria-live="polite" title="Token bakiyesini güncelle" style="cursor:pointer">🪙 — Token</span></div>
      <div class="ccq-ask-actions">
       <button type="button" onclick="CCCommunity.openAsk('community')"><span class="ccq-ask-icon">💬</span><span><b>Topluluğa Sor</b><small>GTİP, mevzuat veya uygulama sorularını topluluğa yönelt.</small></span></button>
       <button type="button" onclick="CCCommunity.openAsk('expert')"><span class="ccq-ask-icon">✓</span><span><b>Uzmana Danış</b><small>Doğrulanmış uzmanlardan profesyonel görüş al.</small></span></button>
@@ -7269,6 +7269,7 @@ window.CCCommunity=(()=>{
    if(!my&&cached){my={...cached};profileComplete=emailOK(my.email)&&ccFullNameOK(my.display_name)?true:null;renderProfileGate();renderMy()}
   }catch{}
   const feedTask=loadFeed(true);
+  refreshTokenBalance().catch(()=>{});
   Promise.resolve().then(()=>loadMe()).catch(e=>{
    console.warn('Profil yüklenemedi',e);
    // Do not show a misleading error when a verified/cached profile is already displayed.
@@ -7283,7 +7284,7 @@ window.CCCommunity=(()=>{
   Promise.resolve().then(()=>window.CCHub?.refreshHomeNews?.()).catch(()=>{});
   Promise.resolve().then(()=>pingPresence()).then(()=>loadOnlineUsers()).catch(()=>{});
   Promise.resolve().then(()=>refreshNotificationBadge()).catch(()=>{});
-  clearInterval(notificationTimer);notificationTimer=setInterval(()=>{if($('ccxOverlay')?.classList.contains('open')){pingPresence();refreshNotificationBadge()}},30000);
+  clearInterval(notificationTimer);notificationTimer=setInterval(()=>{if($('ccxOverlay')?.classList.contains('open')){pingPresence();refreshNotificationBadge();refreshVisibleToken()}},30000);
   try{await feedTask}catch(e){toast(e.message||e,'err');$('ccxFeed').innerHTML='<div class="ccx-empty">Topluluk şu anda yüklenemedi.</div>'}
  }
  function close(){
@@ -7302,6 +7303,7 @@ window.CCCommunity=(()=>{
   if(window.CCCards?.isOpen?.()){window.CCCards.reload();return}
   try{
    const feedTask=loadFeed(true);
+   refreshTokenBalance().catch(()=>{});
    Promise.resolve().then(()=>loadMe()).catch(()=>{});
    Promise.resolve().then(()=>window.CCCards?.refreshWeekly?.()).catch(()=>{});
   Promise.resolve().then(()=>window.CCHub?.refreshHomeNews?.()).catch(()=>{});
@@ -7312,6 +7314,7 @@ window.CCCommunity=(()=>{
  }
  async function setFeed(mode){
   closePublicProfile();window.CCHub?.close?.();window.CCCards?.closeLibraryView?.();
+  refreshTokenBalance().catch(()=>{});
   feedMode=mode==='following'?'following':'all';
   $('ccxTabAll').classList.toggle('active',feedMode==='all');$('ccxTabFollowing').classList.toggle('active',feedMode==='following');$('ccxTabCards')?.classList.remove('active');$('ccxTabArticles')?.classList.remove('active');$('ccxTabNews')?.classList.remove('active');$('ccxTabWebinars')?.classList.remove('active');
   Promise.resolve().then(()=>window.CCHub?.refreshHomeNews?.()).catch(()=>{});
@@ -7378,7 +7381,50 @@ window.CCCommunity=(()=>{
  function pickAnswerFiles(input){let incoming=Array.from(input.files||[]);let bad=incoming.find(f=>!validJobFile(f));if(bad){toast('Yalnızca PDF/JPG/PNG/WEBP ve en fazla 15 MB dosya yükleyebilirsin.','err');input.value='';return}answerFiles=[...answerFiles,...incoming].slice(0,5);input.value='';renderPickedFiles('answer')}
  function removeJobPickedFile(kind,index){if(kind==='answer')answerFiles.splice(index,1);else questionFiles.splice(index,1);renderPickedFiles(kind)}
  async function uploadJobFiles(jobId,commentId,role,files){let failures=[];for(const file of files){let safe=(file.name||'dosya').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-120),path=uid()+'/'+jobId+'/'+role+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2))+'_'+safe;let up=await sb.storage.from('question-files').upload(path,file,{contentType:file.type,upsert:false});if(up.error){failures.push(file.name);continue}let reg=await sb.rpc('cc_question_attachment_add',{p_job_id:jobId,p_comment_id:commentId||null,p_role:role,p_storage_path:path,p_file_name:file.name,p_mime_type:file.type,p_file_size:file.size});if(reg.error){failures.push(file.name);try{await sb.storage.from('question-files').remove([path])}catch{}}}return failures}
- async function refreshTokenBalance(){if(!sb)return 0;let {data}=await sb.rpc('cc_token_balance');let n=Number(data||0);let a=$('ccTokenBalanceMini'),b=$('ccqAskBalance');if(a)a.textContent='🪙 '+n+' Token';if(b)b.textContent='Bakiye: '+n+' Token';return n}
+ let tokenBalanceAccount='',tokenBalanceValue=null,tokenBalanceRequest=null,tokenBalanceGeneration=0;
+ function tokenAccount(){const x=window.CC_AUTH?.getSession?.();return x?.access_token?String(x.user?.id||x.user_id||''):''}
+ function paintTokenBalance(state){
+  const a=$('ccTokenBalanceMini'),b=$('ccqAskBalance'),n=tokenBalanceValue;
+  const value=n===null?(state==='error'?'Bakiye alınamadı':state==='loading'?'Yükleniyor…':'— Token'):n+' Token';
+  const hint=state==='error'?(n===null?'Bakiye alınamadı. Tekrar denemek için tıkla.':'Son doğrulanan bakiye. Güncellemek için tıkla.'):state==='loading'?'Bakiye güncelleniyor':'Güncel token bakiyesi';
+  if(a){a.textContent='🪙 '+value;a.title=hint;a.dataset.balanceState=state;a.setAttribute('aria-label',value+'. '+hint)}
+  if(b){b.textContent='Bakiye: '+value;b.title=hint}
+ }
+ function resetTokenBalance(account=''){
+  tokenBalanceGeneration++;tokenBalanceAccount=account;tokenBalanceValue=null;tokenBalanceRequest=null;paintTokenBalance(account?'loading':'idle');
+  $('ccGimSecuredWallet')?.remove();
+ }
+ async function refreshTokenBalance(){
+  const account=tokenAccount();
+  if(!account){if(tokenBalanceAccount||tokenBalanceValue!==null)resetTokenBalance();return null}
+  if(account!==tokenBalanceAccount)resetTokenBalance(account);
+  if(tokenBalanceRequest)return tokenBalanceRequest;
+  const generation=tokenBalanceGeneration,valid=()=>generation===tokenBalanceGeneration&&tokenAccount()===account;
+  if(tokenBalanceValue===null)paintTokenBalance('loading');
+  const task=(async()=>{
+   for(const delay of [0,450,1500]){
+    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    if(!valid())return null;
+    try{
+     if(!await ensure()||!valid())continue;
+     const {data,error}=await sb.rpc('cc_token_balance');
+     if(!valid())return null;
+     if(error||data===null||data===undefined||data===''||!Number.isSafeInteger(Number(data)))continue;
+     tokenBalanceValue=Number(data);paintTokenBalance('ready');return tokenBalanceValue;
+    }catch(e){console.warn('Token bakiyesi sorgusu:',e?.message||e)}
+   }
+   if(valid())paintTokenBalance('error');
+   return null;
+  })();
+  tokenBalanceRequest=task;
+  try{return await task}finally{if(tokenBalanceRequest===task)tokenBalanceRequest=null}
+ }
+ function refreshVisibleToken(){if($('ccxOverlay')?.classList.contains('open')&&!document.hidden)refreshTokenBalance().catch(()=>{})}
+ window.addEventListener('online',refreshVisibleToken);
+ window.addEventListener('cc-authenticated',()=>{const id=tokenAccount();if(id!==tokenBalanceAccount)resetTokenBalance(id);refreshVisibleToken()});
+ window.addEventListener('cc-logged-out',()=>resetTokenBalance());
+ document.addEventListener('click',e=>{if(e.target.closest?.('#ccTokenBalanceMini'))refreshTokenBalance().catch(()=>{})});
+ document.addEventListener('keydown',e=>{if(e.target.id==='ccTokenBalanceMini'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();refreshTokenBalance().catch(()=>{})}});
  let simulationTradeType='';
  function resetSimulationFields(){simulationTradeType='';document.querySelectorAll('.ccq-trade-types button').forEach(x=>x.classList.remove('active'));['ccqSimGtip','ccqSimProductName','ccqSimCountry','ccqSimQuantity','ccqSimGrossKg','ccqSimAmount'].forEach(id=>{let e=$(id);if(e){e.value='';e.disabled=false;e.classList.remove('ccq-invalid')}});let u=$('ccqSimGtipUnknown');if(u)u.checked=false;let g=$('ccqGoGtip');if(g)g.hidden=true}
  function updateGimPrivacy(){const box=$('ccGimPrivacyOptions');if(box)box.hidden=askMode!=='expert'||askTopic==='İthalat–İhracat Simülasyonu'||$('ccqAskOverline')?.textContent!=='YENİ İŞ VER';const row=$('ccGimPublicSummaryRow');if(row)row.hidden=!$('ccGimPrivateBody')?.checked}
@@ -7969,8 +8015,8 @@ window.CCCommunity=(()=>{
  }
  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('ccxOverlay')?.classList.contains('open'))return;if($('ccxNotifBackdrop')?.classList.contains('open'))closeNotifications();else if($('ccxConnectionsBackdrop')?.classList.contains('open'))closeConnections();else if($('ccxProfileBackdrop')?.classList.contains('open'))closeProfile();else if($('ccxUserProfilePage')?.classList.contains('cc-settings-active'))window.CC_ACCOUNT_UI?.closeSettings?.();else if(!$('ccxUserProfilePage')?.hidden)closePublicProfile();else close()});
  window.addEventListener('resize',()=>{if($('ccxNotifBackdrop')?.classList.contains('open'))positionNotifications()});
- window.addEventListener('focus',()=>{if($('ccxOverlay')?.classList.contains('open'))refreshNotificationBadge()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ccxOverlay')?.classList.contains('open'))refreshNotificationBadge()});
+ window.addEventListener('focus',()=>{if($('ccxOverlay')?.classList.contains('open')){refreshNotificationBadge();refreshVisibleToken()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ccxOverlay')?.classList.contains('open')){refreshNotificationBadge();refreshVisibleToken()}});
  document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('click',e=>{if(!e.target.closest?.('.ccx-mention-box')&&!e.target.closest?.('#ccxPostText')&&!e.target.closest?.('.ccx-comment-input-wrap'))closeMentionBoxes()});
   let q=$('ccxUserSearch');if(!q)return;
