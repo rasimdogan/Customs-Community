@@ -68,6 +68,29 @@ function installStyles(){
   .cc-gim-pending-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e5d6a9;border-radius:8px;padding:12px;margin-top:8px}
   .cc-gim-pending-row>div{flex:1;min-width:180px}
   .cc-gim-pending-row small{display:block;color:#725f38}
+  .cc-profile-enhanced{border:1px solid #d7e2eb;border-radius:14px;overflow:hidden;background:#fff;margin:0 0 15px;color:#243a4b}
+  .cc-profile-cover{height:clamp(110px,20vw,220px);position:relative;background:linear-gradient(125deg,#173b57,#397c9e)}
+  .cc-profile-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cc-profile-cover img[hidden],.cc-profile-custom-form[hidden]{display:none!important}
+  .cc-profile-cover-edit{position:absolute;right:10px;bottom:10px;background:#fff!important;color:#25445b!important}
+  .cc-profile-enhanced-body{padding:16px}
+  .cc-profile-enhanced-body h3{font-size:18px;margin:0 0 8px}
+  .cc-profile-headline{font-size:15px;margin:5px 0;overflow-wrap:anywhere}
+  .cc-profile-specialties{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .cc-profile-specialties span{font-size:13px;background:#eaf1f6;color:#315b79;border-radius:16px;padding:5px 10px}
+  .cc-profile-stats-grid,.cc-profile-wallet{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+  .cc-profile-stats-grid>div,.cc-profile-wallet>div{padding:12px;border:1px solid #dbe5ec;border-radius:10px;background:#f6f9fb}
+  .cc-profile-stats-grid small,.cc-profile-wallet small{display:block;font-size:12px;color:#597082;margin-bottom:6px}
+  .cc-profile-stats-grid strong,.cc-profile-wallet b{font-size:22px}
+  .cc-profile-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cc-profile-wallet>small{grid-column:1/-1}
+  .cc-profile-wallet>div:nth-child(2){background:#fff6dc;border-color:#e7d4a1}
+  .cc-profile-score{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .cc-profile-stars{position:relative;display:inline-block;white-space:nowrap;color:#cbd3dc;font-size:21px;line-height:1.1;letter-spacing:1px}
+  .cc-profile-stars>span{position:absolute;top:0;left:0;overflow:hidden;white-space:nowrap;color:#d49b22}
+  .cc-profile-custom-form{margin-top:14px;padding:12px;background:#f3f7fa;border-radius:10px}
+  .cc-profile-custom-form label{display:block;margin:10px 0;font-weight:600;font-size:14px}
+  .cc-profile-custom-form input:not([type=checkbox]),.cc-profile-custom-form textarea{display:block;width:100%;padding:9px;margin:5px 0;border:1px solid #c9d9e4;border-radius:7px;background:white;color:#243a4b}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
   #ccjobsDetailModal:not([hidden]){
     position:fixed!important;inset:0!important;box-sizing:border-box!important;
@@ -885,15 +908,60 @@ async function refreshGimWallet(){
   let el=$('ccGimSecuredWallet');if(!el){el=document.createElement('span');el.id='ccGimSecuredWallet';el.className='cc-gim-wallet-secured';target.insertAdjacentElement('afterend',el)}
   el.textContent='Güvencedeki Token: '+row.secured;
 }
+let profileSerial=0;
+function makeScore(value){
+  const wrap=document.createElement('span');wrap.className='cc-profile-score';
+  if(value==null){wrap.textContent='Henüz değerlendirme yok';return wrap}
+  const n=Math.max(0,Math.min(5,Number(value)||0));
+  const stars=document.createElement('span');stars.className='cc-profile-stars';stars.setAttribute('aria-hidden','true');stars.textContent='★★★★★';
+  const fill=document.createElement('span');fill.textContent='★★★★★';fill.style.width=(n/5*100)+'%';stars.append(fill);
+  const number=document.createElement('b');number.textContent=n.toFixed(1)+' / 5';wrap.append(stars,number);return wrap
+}
 async function showGimPerformance(id){
-  const c=await client();if(!c||!id)return;
-  const {data,error}=await c.rpc('cc_gim_performance',{p_worker:id});if(error||activeProfile!==id)return;
-  const row=Array.isArray(data)?data[0]:data;if(!row)return;
-  const target=$('ccxPublicCardsArea');if(!target)return;
-  let host=$('ccGimProfilePerformance');if(!host){host=document.createElement('section');host.id='ccGimProfilePerformance';host.className='cc-gim-info-panel';target.insertAdjacentElement('beforebegin',host)}
-  host.replaceChildren();
-  const h=document.createElement('b');h.textContent='GİM Performansı';host.append(h);
-  const p=document.createElement('p');p.textContent='Tamamlanan iş: '+row.completed+' · Değerlendirme: '+row.review_count+' · '+(row.average_score==null?'Henüz puan yok':'★ '+Number(row.average_score).toLocaleString('tr-TR')+' / 5');host.append(p);
+  if(!id)return;const serial=++profileSerial;
+  const c=await client();if(!c)return;
+  const own=String(id)===String(uid());
+  const [perf,custom,wallet]=await Promise.all([c.rpc('cc_gim_performance',{p_worker:id}),c.from('cc_profile_customization').select('cover_path,headline,specialties').eq('user_id',id).maybeSingle(),own?c.rpc('cc_gim_wallet'):Promise.resolve({data:null})]);
+  if(serial!==profileSerial||String(activeProfile)!==String(id))return;
+  const page=$('ccxUserProfilePage');if(!page||page.hidden)return;
+  const row=perf.data?.[0],details=custom.data||{},balance=wallet.data?.[0];
+  $('ccGimProfilePerformance')?.remove();
+  const host=document.createElement('section');host.id='ccGimProfilePerformance';host.className='cc-profile-enhanced';
+  const cover=document.createElement('div');cover.className='cc-profile-cover';host.append(cover);
+  const image=document.createElement('img');image.alt='Profil kapak fotoğrafı';image.hidden=true;cover.append(image);
+  const setCover=async path=>{image.hidden=true;image.removeAttribute('src');if(!path)return;const signed=await c.storage.from('community-media').createSignedUrl(path,3600);if(serial!==profileSerial)return;if(!signed.error&&signed.data?.signedUrl){image.src=signed.data.signedUrl;image.hidden=false}};
+  const body=document.createElement('div');body.className='cc-profile-enhanced-body';host.append(body);
+  const title=document.createElement('h3');title.textContent='Mesleki Profil';body.append(title);
+  const headline=document.createElement('p');headline.className='cc-profile-headline';headline.textContent=details.headline||'';
+  const specialties=document.createElement('div');specialties.className='cc-profile-specialties';
+  function showSpecialties(value){specialties.replaceChildren();for(const item of String(value||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,15)){const chip=document.createElement('span');chip.textContent=item;specialties.append(chip)}}
+  showSpecialties(details.specialties);body.append(headline,specialties);
+  if(row){const stats=document.createElement('div');stats.className='cc-profile-stats-grid';
+    const cell=(label,value)=>{const el=document.createElement('div');const l=document.createElement('small');l.textContent=label;el.append(l);if(value instanceof Node)el.append(value);else{const b=document.createElement('strong');b.textContent=value;el.append(b)}stats.append(el)};
+    cell('Ortalama değerlendirme',makeScore(row.average_score));cell('Tamamlanan iş',String(row.completed));cell('Değerlendirme',String(row.review_count));body.append(stats)}
+  if(own){const walletBox=document.createElement('div');walletBox.id='ccProfileWallet';walletBox.className='cc-profile-wallet';
+    for(const [label,value] of [['Kullanılabilir Token',balance?.available],['Güvencedeki Token',balance?.secured]]){const cell=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=value==null?'—':String(value);cell.append(l,v);walletBox.append(cell)}
+    const privateText=document.createElement('small');privateText.textContent='Yalnızca sen görebilirsin.';walletBox.append(privateText);body.append(walletBox);
+    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit';edit.type='button';edit.textContent='Profili Özelleştir';cover.append(edit);
+    const form=document.createElement('div');form.className='cc-profile-custom-form';form.hidden=true;body.append(form);
+    edit.onclick=()=>{form.hidden=!form.hidden};
+    const label=(text,element)=>{const l=document.createElement('label');l.textContent=text;l.append(element);form.append(l)};
+    const h=document.createElement('input');h.maxLength=120;h.value=details.headline||'';h.placeholder='Örn. Gümrük ve dış ticaret uzmanı';label('Mesleki başlık',h);
+    const sp=document.createElement('textarea');sp.maxLength=300;sp.value=details.specialties||'';sp.placeholder='Tarife, menşe, ithalat, YYS';label('Uzmanlık alanları (virgülle ayır)',sp);
+    const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';label('Kapak fotoğrafı (en fazla 8 MB)',file);
+    const remove=document.createElement('input');remove.type='checkbox';label('Mevcut kapağı kaldır',remove);
+    const save=document.createElement('button');save.type='button';save.className='cc-gim-secondary';save.textContent='Değişiklikleri Kaydet';form.append(save);
+    save.onclick=async()=>{if(String(uid())!==String(id)||serial!==profileSerial)return;save.disabled=true;let uploaded=null;let previous=details.cover_path||null;
+      try{let path=remove.checked?null:previous;const selected=file.files?.[0];
+        if(selected){if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>8388608)throw Error('JPG, PNG veya WebP biçiminde en fazla 8 MB görsel seçin.');
+          const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selected.type];path='covers/'+id+'/'+crypto.randomUUID()+'.'+ext;
+          const u=await c.storage.from('community-media').upload(path,selected,{contentType:selected.type,upsert:false});if(u.error)throw u.error;uploaded=path}
+        const result=await c.from('cc_profile_customization').upsert({user_id:id,cover_path:path,headline:h.value.trim(),specialties:sp.value.trim(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
+        details.cover_path=path;details.headline=h.value.trim();details.specialties=sp.value.trim();headline.textContent=details.headline;showSpecialties(details.specialties);file.value='';remove.checked=false;form.hidden=true;uploaded=null;
+        await setCover(path);if(previous&&previous!==path)await c.storage.from('community-media').remove([previous]);toast('Profil güncellendi.','ok');
+      }catch(e){if(uploaded)await c.storage.from('community-media').remove([uploaded]);toast(e.message||'Profil kaydedilemedi.','err')}finally{save.disabled=false}};
+  }
+  page.prepend(host);await setCover(details.cover_path);
 }
 function upgradeStars(){
   const host=$('ccGimReviewPanel');if(!host)return;
@@ -957,7 +1025,7 @@ async function renderCommunityAnswers(id,job,review,anchor){
     const card=document.createElement('article');card.className='cc-gim-answer-choice';
     const top=document.createElement('div');top.className='cc-gim-answer-top';
     const name=document.createElement('b');name.textContent=(i+1)+'. '+row.worker_name+' · '+(row.professional_title==='expert'?'Uzman':row.professional_title==='practitioner'?'Uygulayıcı':'Üye');
-    const score=document.createElement('span');score.className='cc-gim-average';score.textContent=row.average_score==null?'Henüz puan yok':'★ '+Number(row.average_score).toLocaleString('tr-TR')+' / 5';
+    const score=document.createElement('span');score.className='cc-gim-average';score.append(makeScore(row.average_score));
     top.append(name,score);card.append(top);
     const date=document.createElement('small');date.textContent=new Date(row.answered_at).toLocaleString('tr-TR');card.append(date);
     for(const [label,value] of [['Tespit edilen GTİP',row.detected_gtip],['Gümrük yorum kuralı',row.basis],['Yanıt',row.answer_body]])if(value){const p=document.createElement('p');const b=document.createElement('b');b.textContent=label+': ';p.append(b,document.createTextNode(value));card.append(p)}
@@ -1132,7 +1200,7 @@ function init(){
   patchRpc().catch(()=>{});
   wrapCommunity();observe();scheduleDecorate();schedulePendingApprovals();setInterval(()=>{if(!document.hidden&&uid())refreshPendingApprovals()},45000);window.addEventListener('focus',schedulePendingApprovals);
   window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate();schedulePendingApprovals()},80)});
-  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState();pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals()});
+  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState();activeProfile=null;profileSerial++;$('ccGimProfilePerformance')?.remove();pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
