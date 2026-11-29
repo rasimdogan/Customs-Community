@@ -717,6 +717,69 @@ async function fixDetailPrimary(jobId){
   }catch(_){}
 }
 
+let reportJobId=null,reportBusy=false;
+async function printExpandedReport(id){
+  if(reportBusy)return;
+  const win=window.open('','_blank');
+  if(!win){toast('Rapor için açılır pencereye izin verin.','err');return}
+  reportBusy=true;
+  try{
+    const c=await client();if(!c)throw Error('Oturum bağlantısı kurulamadı.');
+    const first=x=>Array.isArray(x)?x[0]:x;
+    const [a,b,j,r]=await Promise.all([
+      c.rpc('cc_gim_clarification_state',{p_job_id:Number(id)}),
+      c.rpc('cc_question_job_delivery',{p_job_id:Number(id)}),
+      c.rpc('cc_gim_job_detail',{p_job_id:Number(id)}),
+      c.rpc('cc_gim_review_state',{p_ids:[Number(id)]})
+    ]);
+    if(a.error||!a.data?.participant)throw Error('Rapor erişimi yok.');
+    if(b.error||j.error||r.error)throw Error('Rapor bilgileri yüklenemedi.');
+    const job=first(j.data),delivery=first(b.data),review=first(r.data);
+    if(!job)throw Error('İş bulunamadı.');
+    let identity=null;
+    if(delivery?.responder_id){
+      const x=await c.rpc('cc_public_identity',{p_target:delivery.responder_id});
+      if(!x.error)identity=first(x.data);
+    }
+    const raw=String(identity?.professional_title||'').trim();
+    const normalized=raw.toLocaleLowerCase('tr-TR');
+    const title=({expert:'Uzman',uzman:'Uzman',practitioner:'Uygulayıcı',uygulayıcı:'Uygulayıcı',uygulayici:'Uygulayıcı'})[normalized]||raw||'Belirtilmemiş';
+    const formatDate=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})};
+    const status=review?({pending:'Onay bekliyor',revision:'Revizyon istendi',approved:'Onaylandı',disputed:'Uyuşmazlık'}[review.state]||'Belirtilmemiş'):(job.solved?'Çözüldü':({open:'Açık',claimed:'Teslim alındı',cancelled:'İptal edildi',awaiting_info:'Ek bilgi bekleniyor',info_received:'Ek bilgi iletildi'}[job.effective_status]||'Devam ediyor'));
+    const d=win.document;d.documentElement.lang='tr';d.title='GİM İş Raporu - '+id;
+    const style=d.createElement('style');style.textContent='@page{size:A4;margin:17mm}*{box-sizing:border-box}body{font:12px/1.55 Arial,sans-serif;color:#20384d;margin:30px auto;max-width:780px;padding:0 12px}header{border-bottom:3px solid #294d67;padding-bottom:14px;margin-bottom:16px}h1{font-size:24px;margin:4px 0}h2{font-size:15px;border-bottom:1px solid #cfdce5;padding-bottom:6px;margin-top:22px;break-after:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}table{border-collapse:collapse;width:100%}td{border:1px solid #d9e3eb;padding:8px;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:34%;font-weight:bold;background:#f1f5f8}tr{break-inside:avoid}small{color:#526a7b}button{padding:10px 18px;background:#294d67;color:#fff;border:0;border-radius:7px;cursor:pointer}@media print{body{margin:0;padding:0;max-width:none}button{display:none}}';d.head.append(style);
+    const add=(tag,t,parent=d.body)=>{const e=d.createElement(tag);e.textContent=t??'';parent.append(e);return e};
+    const table=rows=>{const t=d.createElement('table');for(const [k,v] of rows){const row=t.insertRow();row.insertCell().textContent=k;row.insertCell().textContent=String(v??'—')}d.body.append(t)};
+    const head=d.createElement('header');d.body.append(head);add('small','CUSTOMS COMMUNITY · GÜMRÜK İŞ MERKEZİ',head);add('h1','İş ve Teslim Raporu',head);add('small','Rapor No: GİM-'+id+' · Düzenleme: '+formatDate(new Date()),head);
+    add('h2','1. İş ve taraf bilgileri');
+    table([['İş No',job.job_id],['İş kategorisi',job.topic],['İş türü',job.mode==='expert'?'Uzman işi':'Topluluk işi'],['İş veren',job.asker_name||job.username||'—'],['İşi tamamlayan',delivery?.responder_name||'Henüz teslim edilmedi'],['Mesleki unvan (güncel)',delivery?title:'—'],['İş bedeli',String(job.token_amount??0)+' Token'],['Oluşturulma tarihi',formatDate(job.created_at)],['Teslim tarihi',formatDate(delivery?.answered_at)],['İş durumu',status]]);
+    add('h2','2. İş açıklaması');add('p',a.data.body||'—');
+    add('h2','3. Ek bilgi talepleri ve yanıtları');
+    if(!a.data.rounds?.length)add('p','Ek bilgi talebi bulunmuyor.');
+    for(const [i,x] of (a.data.rounds||[]).entries()){
+      add('p',(i+1)+'. Soru · '+(x.worker_name||'')+' · '+formatDate(x.asked_at)+'\n'+x.question);
+      add('p','Yanıt · '+formatDate(x.replied_at)+'\n'+(x.reply||'Henüz yanıtlanmadı.'));
+    }
+    add('h2','4. Teslim sonucu');
+    if(delivery){
+      if(delivery.detected_gtip||delivery.basis)table([['Tespit edilen GTİP',delivery.detected_gtip],['Gümrük yorum kuralı',delivery.basis]]);
+      add('p',delivery.answer_body||'—');
+    }else add('p','Henüz teslim sonucu bulunmuyor.');
+    add('h2','5. Onay ve revizyon bilgileri');
+    table([['Onay durumu',status],['Revizyon sayısı',review?.revision_count??'Kayıt yok'],['Onay süresi sonu',formatDate(review?.deadline)],['Revizyon / uyuşmazlık gerekçesi',review?.reason||'—']]);
+    add('small','Bu rapor, Gümrük İş Merkezi kayıtlarından oluşturulmuştur. Resmî gümrük belgesi niteliğinde değildir.');
+    const btn=add('button','Yazdır / PDF olarak kaydet');btn.onclick=()=>win.print();
+  }catch(e){win.close();toast(e.message||'Rapor oluşturulamadı.','err')}finally{reportBusy=false}
+}
+function bindExpandedReport(){
+  const host=$('ccGimReviewPanel');if(!host)return;
+  for(const b of host.querySelectorAll('button')){
+    if(b.textContent.trim()!=='PDF İş Raporu'||b.dataset.expandedReport)continue;
+    b.dataset.expandedReport='1';
+    b.onclick=()=>{if(reportJobId!=null)printExpandedReport(reportJobId)};
+  }
+}
+
 function wrapCommunity(){
   const c=window.CCCommunity;
   if(!c||wrapped)return false;
@@ -762,8 +825,10 @@ function wrapCommunity(){
   if(typeof c.openJobDetail==='function'){
     const base=c.openJobDetail;
     c.openJobDetail=async function(id){
+      reportJobId=id;
       const r=await base.apply(this,arguments);
       if(r!==false&&!$('ccjobsDetailModal')?.hidden)await fixDetailPrimary(id);
+      bindExpandedReport();
       return r;
     };
   }
@@ -832,6 +897,7 @@ function observe(){
   observer=new MutationObserver(records=>{
     if(records.some(r=>r.addedNodes.length)){
       ensureGrossKg();ensureGtipFields();wrapCommunity();
+      bindExpandedReport();
       const review=$('ccGimReviewPanel');
       if(review)for(const b of review.querySelectorAll('button')){
         if(b.textContent.trim()==='Uyuşmazlık Aç')b.textContent='Yöneticiye İlet';
