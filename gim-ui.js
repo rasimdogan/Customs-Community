@@ -59,6 +59,15 @@ function installStyles(){
   .cc-gim-winner{display:inline-block;color:#267344;background:#e2f3e7;padding:6px 9px;border-radius:7px;font-weight:700}
   .cc-gim-wallet-secured{display:block;font-size:13px;color:#926400;font-weight:700;margin-top:5px}
   .ccfm-tabs button[data-jobview="archive"]{display:none!important}
+  .cc-gim-pending-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border-radius:999px;padding:0 6px;background:#c43a34;color:#fff;font-size:12px;font-weight:800;margin-left:5px;vertical-align:middle}
+  .cc-gim-pending-count[hidden],.cc-gim-pending-panel[hidden]{display:none!important}
+  .cc-gim-pending-panel{border:1px solid #e4bc56;border-left:4px solid #d19a1b;background:#fff6db;color:#624a16;border-radius:10px;padding:12px 15px;margin:12px 0}
+  .cc-gim-pending-header{display:flex!important;align-items:center;gap:7px;width:100%;border:0!important;background:transparent!important;color:#765609!important;text-align:left;padding:0!important;font-size:16px!important;cursor:pointer}
+  .cc-gim-pending-hint{margin-left:auto;font-size:13px}
+  .cc-gim-pending-panel p{margin:7px 0;font-size:14px;overflow-wrap:anywhere}
+  .cc-gim-pending-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e5d6a9;border-radius:8px;padding:12px;margin-top:8px}
+  .cc-gim-pending-row>div{flex:1;min-width:180px}
+  .cc-gim-pending-row small{display:block;color:#725f38}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
   #ccjobsDetailModal:not([hidden]){
     position:fixed!important;inset:0!important;box-sizing:border-box!important;
@@ -810,6 +819,42 @@ function paintGimStatus(el,state){
 function paintGimCards(){
   for(const el of document.querySelectorAll('#ccjobsList .ccjobs-status,#ccxFeed .cc-gim-state,#ccfmDetailStatus'))paintGimStatus(el);
 }
+let pendingApprovals=[],pendingAccount='',pendingReady=false,pendingBusy=false,pendingTimer=null,pendingExpanded=false;
+function renderPendingApprovals(){
+  const tab=$('ccxTabJobs');
+  if(tab){let badge=$('ccGimPendingNav');if(!badge){badge=document.createElement('span');badge.id='ccGimPendingNav';badge.className='cc-gim-pending-count';tab.append(badge)}badge.hidden=!pendingApprovals.length;badge.textContent=String(pendingApprovals.length);badge.title='Onay bekleyen işler'}
+  const tabs=document.querySelector('#ccxJobsPanel .ccfm-tabs')||document.querySelector('.ccfm-tabs');if(!tabs)return;
+  let box=$('ccGimPendingApprovals');if(!box){box=document.createElement('section');box.id='ccGimPendingApprovals';box.className='cc-gim-pending-panel';tabs.insertAdjacentElement('afterend',box)}
+  box.hidden=!pendingApprovals.length;box.replaceChildren();
+  if(!pendingApprovals.length)return;
+  const top=document.createElement('button');top.type='button';top.className='cc-gim-pending-header';top.setAttribute('aria-expanded',String(pendingExpanded));
+  const title=document.createElement('strong');title.textContent='Onay Bekleyen İşler';const count=document.createElement('span');count.className='cc-gim-pending-count';count.textContent=String(pendingApprovals.length);
+  const hint=document.createElement('span');hint.textContent=pendingExpanded?'Gizle ▴':'İncele ▾';hint.className='cc-gim-pending-hint';top.append(title,count,hint);top.onclick=()=>{pendingExpanded=!pendingExpanded;renderPendingApprovals()};box.append(top);
+  const message=document.createElement('p');message.textContent='Teslim edilen işler kararınızı bekliyor. Token, onay verene kadar güvence altında.';box.append(message);
+  if(!pendingExpanded)return;
+  for(const row of pendingApprovals){
+    const item=document.createElement('article');item.className='cc-gim-pending-row';
+    const copy=document.createElement('div');const name=document.createElement('b');name.textContent=row.topic+' · İş #'+row.job_id;const summary=document.createElement('p');summary.textContent=row.summary||'';const meta=document.createElement('small');meta.textContent=row.answer_count+' teslim · '+row.token_amount+' Token · '+new Date(row.last_delivery_at).toLocaleString('tr-TR');copy.append(name,summary,meta);
+    if(row.deadline){const deadline=document.createElement('small');deadline.textContent='Onay süresi: '+new Date(row.deadline).toLocaleString('tr-TR');copy.append(deadline)}
+    const button=document.createElement('button');button.type='button';button.textContent='Teslimi İncele';button.className='cc-gim-secondary';button.onclick=()=>window.CCCommunity.openJobDetail(Number(row.job_id));item.append(copy,button);box.append(item);
+  }
+}
+async function refreshPendingApprovals(){
+  const account=uid();if(!account){pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals();return}
+  if(pendingBusy)return;pendingBusy=true;
+  try{const c=await client();if(!c)return;const {data,error}=await c.rpc('cc_gim_pending_approvals');if(error||uid()!==account)return;
+    const rows=data||[];const changed=JSON.stringify(rows)!==JSON.stringify(pendingApprovals)||pendingAccount!==account;
+    if(pendingReady&&pendingAccount===account&&rows.some(x=>!pendingApprovals.some(y=>String(x.job_id)===String(y.job_id)&&x.last_delivery_at===y.last_delivery_at)))toast('GİM: Onayını bekleyen yeni bir teslim var.','info');
+    pendingAccount=account;pendingReady=true;pendingApprovals=rows;
+    if(changed||!$('ccGimPendingApprovals')||!$('ccGimPendingNav'))renderPendingApprovals();
+  }catch(_){}finally{pendingBusy=false}
+}
+function schedulePendingApprovals(){clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>refreshPendingApprovals(),150)}
+async function labelDeliveryNotifications(){
+  const c=await client();if(!c||!uid())return;const {data,error}=await c.rpc('cc_community_notifications',{p_limit:100});if(error)return;
+  const rows=new Map((data||[]).filter(x=>x.kind==='gim_delivery_received').map(x=>[String(x.id),x]));
+  for(const el of document.querySelectorAll('.ccx-notif-item')){const match=(el.getAttribute('onclick')||'').match(/openNotification\((\d+),/);const n=match&&rows.get(match[1]);if(!n)continue;const title=el.querySelector('.ccx-notif-copy b');if(title)title.textContent=(n.actor_display_name||n.actor_username||'Bir kullanıcı')+' GİM işinizi teslim etti. Onayınız bekleniyor.'}
+}
 let communityCardTimer,communityCardSerial=0;
 function scheduleCommunityCards(){clearTimeout(communityCardTimer);communityCardTimer=setTimeout(()=>refreshCommunityCards().catch(()=>{}),70)}
 async function refreshCommunityCards(){
@@ -1045,7 +1090,7 @@ function wrapCommunity(){
     };
   }
 
-  if(typeof c.loadJobs==='function'){const base=c.loadJobs;c.loadJobs=async function(){const r=await base.apply(this,arguments);scheduleCommunityCards();return r}}
+  if(typeof c.loadJobs==='function'){const base=c.loadJobs;c.loadJobs=async function(){const r=await base.apply(this,arguments);scheduleCommunityCards();schedulePendingApprovals();return r}}
   if(typeof c.refreshTokenBalance==='function'){const base=c.refreshTokenBalance;c.refreshTokenBalance=async function(){const r=await base.apply(this,arguments);await refreshGimWallet();return r}}
   for(const name of ['openUser','openMe'])if(typeof c[name]==='function'){const base=c[name];c[name]=async function(id){activeProfile=name==='openMe'?uid():id;const target=activeProfile;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target)await showGimPerformance(target);return r}}
   if(typeof c.setJobsView==='function'){
@@ -1055,6 +1100,9 @@ function wrapCommunity(){
       return base.apply(this,arguments);
     };
   }
+  for(const method of ['openJobs','refreshNotificationBadge','closeJobDetail'])if(typeof c[method]==='function'){const base=c[method];c[method]=async function(){try{return await base.apply(this,arguments)}finally{schedulePendingApprovals()}}}
+  if(typeof c.openNotifications==='function'){const base=c.openNotifications;c.openNotifications=async function(){const result=await base.apply(this,arguments);await labelDeliveryNotifications();return result}}
+  if(typeof c.openNotification==='function'){const base=c.openNotification;c.openNotification=async function(id,kind,cardId,postId){if(kind!=='gim_delivery_received')return base.apply(this,arguments);const db=await client();if(!db)return;const result=await db.rpc('cc_community_mark_notification',{p_id:Number(id)});if(result.error){toast(result.error.message,'err');return}const jobs=await db.rpc('cc_gim_pending_approvals');const match=(jobs.data||[]).find(x=>String(x.post_id)===String(postId));c.closeNotifications?.();await c.refreshNotificationBadge?.();if(match)await goToJob(match.job_id);else if(postId)await c.openJobPost?.(postId);schedulePendingApprovals()}}
   c.openGimJob=goToJob;
   c.editGimJob=openEdit;
   wrapped=true;
@@ -1082,9 +1130,9 @@ function observe(){
 function init(){
   installTopToast();installStyles();ensureGrossKg();ensureGtipFields();
   patchRpc().catch(()=>{});
-  wrapCommunity();observe();scheduleDecorate();
-  window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate()},80)});
-  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState()});
+  wrapCommunity();observe();scheduleDecorate();schedulePendingApprovals();setInterval(()=>{if(!document.hidden&&uid())refreshPendingApprovals()},45000);window.addEventListener('focus',schedulePendingApprovals);
+  window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate();schedulePendingApprovals()},80)});
+  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState();pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
