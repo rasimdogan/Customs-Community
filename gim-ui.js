@@ -41,6 +41,18 @@ function installStyles(){
   const s=document.createElement('style');
   s.id='ccGimUi20261129Style';
   s.textContent=`
+  [data-gim-state="pending"]{background:#fff1c4!important;color:#926400!important}
+  [data-gim-state="disputed"]{background:#fce3e3!important;color:#b52929!important}
+  [data-gim-state="working"]{background:#eee6fa!important;color:#6945a0!important}
+  [data-gim-state="approved"]{background:#e2f3e7!important;color:#267344!important}
+  [data-gim-state="refunded"]{background:#e9ecef!important;color:#626d77!important}
+  .cc-gim-info-panel{margin:12px 0;padding:14px;border:1px solid #cadce7;border-radius:12px;background:#f5f8fa;color:#20384d}
+  .cc-gim-info-panel p{font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+  .cc-gim-info-panel textarea{display:block;width:100%;min-height:90px;margin:10px 0;padding:10px;border:1px solid #cadce7;border-radius:8px}
+  .cc-gim-decision-option{display:block;padding:10px;margin:6px 0;border:1px solid #cadce7;border-radius:8px;background:white}
+  .cc-gim-stars{display:inline-flex;gap:4px}
+  .cc-gim-stars button{background:transparent!important;border:0!important;color:#b48116!important;font-size:24px!important;padding:2px!important;cursor:pointer}
+  .cc-gim-wallet-secured{display:block;font-size:13px;color:#926400;font-weight:700;margin-top:5px}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
   #ccjobsDetailModal:not([hidden]){
     position:fixed!important;inset:0!important;box-sizing:border-box!important;
@@ -780,6 +792,76 @@ function bindExpandedReport(){
   }
 }
 
+let activeGimDetail=null,activeProfile=null,decisionBusy=false;
+const statusMap={pending:['Onayda','pending'],disputed:['Uyuşmazlık','disputed'],revision:['Revizyon İstendi','working'],approved:['Çözüldü','approved'],refunded:['İade ile Sonuçlandı','refunded']};
+function paintGimStatus(el,state){
+  if(!el)return;
+  const value=statusMap[state];if(value){if(el.textContent!==value[0])el.textContent=value[0];el.dataset.gimState=value[1];return}
+  const t=el.textContent.trim().toLocaleLowerCase('tr-TR');
+  const k=t.includes('uyuşmazlık')?'disputed':t.includes('onay bekliyor')||t==='onayda'?'pending':/revizyon|ek bilgi|iş alındı|teslim alındı/.test(t)?'working':/çözüldü|onaylı çözüm/.test(t)?'approved':'';
+  if(k)el.dataset.gimState=k;
+}
+function paintGimCards(){
+  for(const el of document.querySelectorAll('#ccjobsList .ccjobs-status,#ccxFeed .cc-gim-state,#ccfmDetailStatus'))paintGimStatus(el);
+}
+async function refreshGimWallet(){
+  const c=await client();if(!c||!uid())return;
+  const {data,error}=await c.rpc('cc_gim_wallet');if(error)return;
+  const row=Array.isArray(data)?data[0]:data;if(!row)return;
+  const target=$('ccTokenBalanceMini');if(!target)return;
+  let el=$('ccGimSecuredWallet');if(!el){el=document.createElement('span');el.id='ccGimSecuredWallet';el.className='cc-gim-wallet-secured';target.insertAdjacentElement('afterend',el)}
+  el.textContent='Güvencedeki Token: '+row.secured;
+}
+async function showGimPerformance(id){
+  const c=await client();if(!c||!id)return;
+  const {data,error}=await c.rpc('cc_gim_performance',{p_worker:id});if(error||activeProfile!==id)return;
+  const row=Array.isArray(data)?data[0]:data;if(!row)return;
+  const target=$('ccxPublicCardsArea');if(!target)return;
+  let host=$('ccGimProfilePerformance');if(!host){host=document.createElement('section');host.id='ccGimProfilePerformance';host.className='cc-gim-info-panel';target.insertAdjacentElement('beforebegin',host)}
+  host.replaceChildren();
+  const h=document.createElement('b');h.textContent='GİM Performansı';host.append(h);
+  const p=document.createElement('p');p.textContent='Tamamlanan iş: '+row.completed+' · Değerlendirme: '+row.review_count+' · '+(row.average_score==null?'Henüz puan yok':'★ '+Number(row.average_score).toLocaleString('tr-TR')+' / 5');host.append(p);
+}
+function upgradeStars(){
+  const host=$('ccGimReviewPanel');if(!host)return;
+  for(const select of host.querySelectorAll('.cc-gim-rating select')){
+    if(select.dataset.stars)continue;
+    select.dataset.stars='1';select.style.display='none';select.value='';
+    const group=document.createElement('span');group.className='cc-gim-stars';group.setAttribute('role','group');
+    const buttons=[];for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='☆';b.setAttribute('aria-label',i+' yıldız');b.setAttribute('aria-pressed','false');b.onclick=()=>{select.value=String(i);for(let n=0;n<buttons.length;n++){buttons[n].textContent=n<i?'★':'☆';buttons[n].setAttribute('aria-pressed',String(n<i))}};buttons.push(b);group.append(b)}
+    select.insertAdjacentElement('afterend',group);
+  }
+  const save=[...host.querySelectorAll('button')].find(b=>b.textContent.trim()==='Değerlendirmeyi Kaydet');
+  if(save&&!save.dataset.starGuard){save.dataset.starGuard='1';save.addEventListener('click',e=>{if([...host.querySelectorAll('.cc-gim-rating select')].some(s=>!s.value)){e.stopImmediatePropagation();e.preventDefault();toast('Her ölçüt için 1–5 yıldız seçin.','err')}},true)}
+}
+async function renderGimDecision(id,host,job,review){
+  if(!review||review.state!=='disputed'||$('ccGimAdminDecision'))return;
+  const admin=window.CC_AUTH?.getProfile?.()?.role==='admin';
+  if(!admin)return;
+  const primary=$('ccfmDetailPrimary');if(primary)primary.hidden=true;
+  for(const b of host.querySelectorAll('button'))if(b.textContent.includes('Teslimi Onayla ve Tokenı Aktar'))b.hidden=true;
+  const section=document.createElement('section');section.id='ccGimAdminDecision';section.className='cc-gim-info-panel';
+  const h=document.createElement('b');h.textContent='Yönetici kararı · '+job.token_amount+' Token';section.append(h);
+  const p=document.createElement('p');p.textContent='İş veren: '+job.asker_name+' · Uyuşmazlık gerekçesi: '+(review.reason||'—');section.append(p);
+  if([String(job.asker_id),String(review.worker_id)].includes(String(uid()))){const x=document.createElement('p');x.textContent='Taraf olduğunuz uyuşmazlıkta karar veremezsiniz.';section.append(x);host.append(section);return}
+  const choices=document.createElement('div');
+  for(const [value,label] of [['refund','Tokeni İş Verene İade Et'],['pay','Tokeni İşi Teslim Edene Aktar']]){const l=document.createElement('label');l.className='cc-gim-decision-option';const input=document.createElement('input');input.type='radio';input.name='ccGimDecision';input.value=value;l.append(input,document.createTextNode(' '+label));choices.append(l)}section.append(choices);
+  const reason=document.createElement('textarea');reason.placeholder='Karar gerekçesi (zorunlu)';reason.maxLength=3000;section.append(reason);
+  const save=document.createElement('button');save.type='button';save.className='cc-gim-secondary';save.textContent='Kararı Onayla ve Uyuşmazlığı Kapat';
+  save.onclick=async()=>{const value=choices.querySelector('input:checked')?.value;if(!value||reason.value.trim().length<3){toast('Kararı ve gerekçeyi girin.','err');return}if(decisionBusy||!confirm('Bu karar token işlemini sonuçlandıracaktır. Onaylıyor musunuz?'))return;decisionBusy=true;save.disabled=true;try{const c=await client();const {data,error}=await c.rpc('cc_gim_admin_decide',{p_job_id:Number(id),p_decision:value,p_reason:reason.value.trim()});if(error||data!==true)throw Error(error?.message||'Karar kaydedilemedi.');toast('Karar kaydedildi.','ok');window.CCCommunity.closeJobDetail();await window.CCCommunity.showGimDisputes();await window.CCCommunity.refreshTokenBalance()}catch(e){toast(e.message,'err')}finally{decisionBusy=false;save.disabled=false}};
+  section.append(save);host.append(section);
+}
+async function augmentGimDetail(id){
+  const c=await client();if(!c)return;
+  const [a,b,t]=await Promise.all([c.rpc('cc_gim_job_detail',{p_job_id:Number(id)}),c.rpc('cc_gim_review_state',{p_ids:[Number(id)]}),c.rpc('cc_gim_timeline',{p_job_id:Number(id)})]);
+  if(activeGimDetail!==id||$('ccjobsDetailModal')?.hidden)return;
+  const job=a.data?.[0],review=b.data?.[0],host=$('ccGimReviewPanel');if(!job||!host)return;
+  paintGimStatus($('ccfmDetailStatus'),review?.state);
+  const primary=$('ccfmDetailPrimary');if(primary){primary.hidden=review?.state==='disputed'||review?.state==='pending'||review?.state==='approved'||review?.state==='refunded';}
+  if(t.data?.length){let timeline=$('ccGimTimeline');if(!timeline){timeline=document.createElement('section');timeline.id='ccGimTimeline';timeline.className='cc-gim-info-panel';host.insertAdjacentElement('afterend',timeline)}timeline.replaceChildren();const h=document.createElement('b');h.textContent='İşlem Zaman Çizelgesi';timeline.append(h);for(const row of t.data){const p=document.createElement('p');p.textContent='● '+new Date(row.event_at).toLocaleString('tr-TR')+' · '+row.event_label;timeline.append(p)}}else $('ccGimTimeline')?.remove();
+  if(review?.state==='disputed'){host.hidden=false;await renderGimDecision(id,host,job,review)}
+  upgradeStars();
+}
 function wrapCommunity(){
   const c=window.CCCommunity;
   if(!c||wrapped)return false;
@@ -826,9 +908,11 @@ function wrapCommunity(){
     const base=c.openJobDetail;
     c.openJobDetail=async function(id){
       reportJobId=id;
+      activeGimDetail=id;$('ccGimTimeline')?.remove();if($('ccfmDetailPrimary'))$('ccfmDetailPrimary').hidden=false;
       const r=await base.apply(this,arguments);
       if(r!==false&&!$('ccjobsDetailModal')?.hidden)await fixDetailPrimary(id);
       bindExpandedReport();
+      await augmentGimDetail(id);
       return r;
     };
   }
@@ -886,6 +970,8 @@ function wrapCommunity(){
     };
   }
 
+  if(typeof c.refreshTokenBalance==='function'){const base=c.refreshTokenBalance;c.refreshTokenBalance=async function(){const r=await base.apply(this,arguments);await refreshGimWallet();return r}}
+  for(const name of ['openUser','openMe'])if(typeof c[name]==='function'){const base=c[name];c[name]=async function(id){activeProfile=name==='openMe'?uid():id;const target=activeProfile;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target)await showGimPerformance(target);return r}}
   c.openGimJob=goToJob;
   c.editGimJob=openEdit;
   wrapped=true;
@@ -897,7 +983,7 @@ function observe(){
   observer=new MutationObserver(records=>{
     if(records.some(r=>r.addedNodes.length)){
       ensureGrossKg();ensureGtipFields();wrapCommunity();
-      bindExpandedReport();
+      bindExpandedReport();paintGimCards();upgradeStars();
       const review=$('ccGimReviewPanel');
       if(review)for(const b of review.querySelectorAll('button')){
         if(b.textContent.trim()==='Uyuşmazlık Aç')b.textContent='Yöneticiye İlet';
