@@ -784,6 +784,20 @@ function wrapCommunity(){
     c.loadFeed=async function(){const r=await base.apply(this,arguments);scheduleDecorate();return r};
   }
 
+  if(typeof c.showGimDisputes==='function'){
+    const base=c.showGimDisputes;
+    c.showGimDisputes=async function(){
+      const tab=$('ccGimDisputesTab');
+      if(!tab||tab.hidden)return;
+      document.querySelectorAll('.ccfm-tabs button').forEach(b=>b.classList.toggle('active',b===tab));
+      const k=$('ccfmSectionKicker'),t=$('ccfmSectionTitle'),n=$('ccjobsViewNote');
+      if(k)k.textContent='UYUŞMAZLIKLAR';
+      if(t)t.textContent='Yönetici incelemesi bekleyen işler';
+      if(n)n.textContent='Uyuşmazlık gerekçelerini ve teslim edilen işleri inceleyin.';
+      return await base.apply(this,arguments);
+    };
+  }
+
   c.openGimJob=goToJob;
   c.editGimJob=openEdit;
   wrapped=true;
@@ -795,6 +809,10 @@ function observe(){
   observer=new MutationObserver(records=>{
     if(records.some(r=>r.addedNodes.length)){
       ensureGrossKg();ensureGtipFields();wrapCommunity();
+      const review=$('ccGimReviewPanel');
+      if(review)for(const b of review.querySelectorAll('button')){
+        if(b.textContent.trim()==='Uyuşmazlık Aç')b.textContent='Yöneticiye İlet';
+      }
       const selector='#ccxFeed article.ccx-post[id^="ccxPost"]';
       if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))scheduleDecorate();
     }
