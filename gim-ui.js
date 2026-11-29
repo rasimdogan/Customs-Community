@@ -91,9 +91,26 @@ function installStyles(){
   .cc-profile-custom-form{margin-top:14px;padding:12px;background:#f3f7fa;border-radius:10px}
   .cc-profile-custom-form label{display:block;margin:10px 0;font-weight:600;font-size:14px}
   .cc-profile-custom-form input:not([type=checkbox]),.cc-profile-custom-form textarea{display:block;width:100%;padding:9px;margin:5px 0;border:1px solid #c9d9e4;border-radius:7px;background:white;color:#243a4b}
-  #ccxPublicProfile .ccx-li-cover.cc-profile-native-cover{height:auto!important;aspect-ratio:3 / 1;min-height:0!important;max-height:none!important;position:relative;overflow:hidden;background:linear-gradient(120deg,#173b57,#397c9e)!important}
+  #ccxPublicProfile .ccx-li-cover.cc-profile-native-cover{height:155px!important;aspect-ratio:auto!important;min-height:0!important;max-height:none!important;position:relative;overflow:hidden;background:linear-gradient(120deg,#173b57,#397c9e)!important}
   #ccxPublicProfile .cc-profile-cover-image,#ccxPublicProfile .cc-profile-cover-blur{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #ccxPublicProfile .cc-profile-cover-image{object-fit:contain;z-index:1}
+  #ccxPublicProfile .cc-profile-cover-image{object-fit:cover;z-index:1}
+  @media(max-width:650px){#ccxPublicProfile .ccx-li-cover.cc-profile-native-cover{height:104px!important}}
+  #ccxSocialLayout .ccx-profile-card .ccx-profile-cover{position:relative;overflow:hidden}
+  #ccxSocialLayout .cc-mini-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  #ccxSocialLayout .ccx-profile-cover [hidden]{display:none!important}
+  #ccxPublicProfile .ccx-inline-profile-editor{position:static!important;transform:none!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;margin:12px 24px 20px;padding:18px;border:1px solid #dbe5ec;border-radius:12px;background:#fff;color:#243a4b;box-shadow:none!important}
+  #ccxPublicProfile .ccx-inline-profile-editor .ccx-drawer-head{position:static!important;padding:0 0 12px!important}
+  #ccxPublicProfile .cc-profile-combined-fields{margin:15px 0 0;padding:14px;border:1px solid #dbe5ec;border-radius:10px;background:#f6f9fb}
+  #ccxPublicProfile .cc-profile-combined-fields h4{font-size:16px;margin:0 0 10px}
+  #ccxPublicProfile .cc-profile-combined-fields label{display:block;font-size:14px;font-weight:650;margin:10px 0}
+  #ccxPublicProfile .cc-profile-combined-fields input:not([type=checkbox]),#ccxPublicProfile .cc-profile-combined-fields textarea{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #c9d9e4;border-radius:7px;background:#fff;color:#243a4b}
+  #ccxPublicProfile .cc-profile-combined-fields input[type=range]{padding:0;border:0}
+  #ccxPublicProfile .cc-profile-position-preview{position:relative;height:155px;overflow:hidden;border-radius:8px;background:#315b79;touch-action:none;cursor:ns-resize}
+  #ccxPublicProfile .cc-profile-position-preview img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
+  #ccxPublicProfile .cc-profile-position-preview img[hidden]{display:none!important}
+  #ccxPublicProfile .cc-profile-combined-fields p{font-size:13px;color:#526f80}
+  @media(max-width:650px){#ccxPublicProfile .ccx-inline-profile-editor{margin:10px 12px 16px;padding:12px}#ccxPublicProfile .cc-profile-position-preview{height:104px}}
+  body.dark #ccxPublicProfile .ccx-inline-profile-editor,body.dark #ccxPublicProfile .cc-profile-combined-fields{background:#142d43;color:#e1ebf3;border-color:#345068}
   #ccxPublicProfile .cc-profile-cover-blur{object-fit:cover;filter:blur(18px) brightness(.65);transform:scale(1.15)}
   #ccxPublicProfile .cc-profile-native-cover [hidden]{display:none!important}
   #ccxPublicProfile .cc-profile-cover-edit{z-index:3;top:8px;bottom:auto;right:8px;font-size:12px!important;padding:6px 10px!important}
@@ -935,7 +952,7 @@ async function showGimPerformance(id){
   if(!id)return;const serial=++profileSerial;
   const c=await client();if(!c)return;
   const own=String(id)===String(uid());
-  const [perf,custom,wallet]=await Promise.all([c.rpc('cc_gim_performance',{p_worker:id}),c.from('cc_profile_customization').select('cover_path,headline,specialties').eq('user_id',id).maybeSingle(),own?c.rpc('cc_gim_wallet'):Promise.resolve({data:null})]);
+  const [perf,custom,wallet]=await Promise.all([c.rpc('cc_gim_performance',{p_worker:id}),c.from('cc_profile_customization').select('cover_path,headline,specialties,cover_position').eq('user_id',id).maybeSingle(),own?c.rpc('cc_gim_wallet'):Promise.resolve({data:null})]);
   if(serial!==profileSerial||String(activeProfile)!==String(id))return;
   const page=$('ccxUserProfilePage'),native=$('ccxPublicProfile');if(!page||page.hidden||!native)return;
   const cover=native.querySelector('.ccx-li-cover'),head=native.querySelector('.ccx-li-head'),identity=head?.querySelector('.ccx-li-title'),statsAnchor=native.querySelector('.ccx-li-stats');
@@ -947,10 +964,9 @@ async function showGimPerformance(id){
   host.dataset.profileId=String(id);
   cover.classList.add('cc-profile-native-cover');
   const placeholder=cover.querySelector(':scope > span');
-  const blur=document.createElement('img');blur.className='cc-profile-cover-blur cc-profile-added';blur.alt='';blur.setAttribute('aria-hidden','true');blur.hidden=true;cover.append(blur);
   const image=document.createElement('img');image.className='cc-profile-cover-image cc-profile-added';image.alt='Profil kapak fotoğrafı';image.hidden=true;cover.append(image);
   let savedUrl='';
-  const displayCover=url=>{image.hidden=!url;blur.hidden=!url;cover.classList.toggle('has-photo',!!url);if(placeholder)placeholder.hidden=!!url;if(url){image.src=url;blur.src=url}else{image.removeAttribute('src');blur.removeAttribute('src')}};
+  const displayCover=url=>{image.hidden=!url;cover.classList.toggle('has-photo',!!url);if(placeholder)placeholder.hidden=!!url;if(url){image.src=url;image.style.objectPosition='50% '+(details.cover_position??50)+'%'}else image.removeAttribute('src')};
   const setCover=async path=>{if(!path){savedUrl='';displayCover('');return}const signed=await c.storage.from('community-media').createSignedUrl(path,3600);if(serial!==profileSerial)return;if(!signed.error&&signed.data?.signedUrl){savedUrl=signed.data.signedUrl;displayCover(savedUrl)}};
   const body=host;
   const headline=document.createElement('p');headline.className='cc-profile-headline';headline.textContent=details.headline||'';
@@ -965,32 +981,72 @@ async function showGimPerformance(id){
   if(own){const walletBox=document.createElement('div');walletBox.id='ccProfileWallet';walletBox.className='cc-profile-wallet';
     for(const [label,value] of [['Kullanılabilir Token',balance?.available],['Güvencedeki Token',balance?.secured]]){const cell=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=value==null?'—':String(value);cell.append(l,v);walletBox.append(cell)}
     const privateText=document.createElement('small');privateText.textContent='Yalnızca sen görebilirsin.';walletBox.append(privateText);body.append(walletBox);
-    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit cc-profile-added';edit.type='button';edit.textContent='Profili Özelleştir';edit.classList.remove('cc-profile-cover-edit');edit.classList.add('cc-profile-inline-edit');(head.querySelector('.ccx-li-action')||head).append(edit);
-    const form=document.createElement('div');form.className='cc-profile-custom-form';form.hidden=true;body.append(form);
-    let previewUrl=null;
-    const endPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}displayCover(savedUrl)};
-    edit.onclick=()=>{form.hidden=!form.hidden;if(form.hidden)endPreview();else form.scrollIntoView({block:'nearest',behavior:'smooth'})};
-    const label=(text,element)=>{const l=document.createElement('label');l.textContent=text;l.append(element);form.append(l)};
-    const h=document.createElement('input');h.maxLength=120;h.value=details.headline||'';h.placeholder='Örn. Gümrük ve dış ticaret uzmanı';label('Mesleki başlık',h);
-    const sp=document.createElement('textarea');sp.maxLength=300;sp.value=details.specialties||'';sp.placeholder='Tarife, menşe, ithalat, YYS';label('Uzmanlık alanları (virgülle ayır)',sp);
-    const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';label('Kapak fotoğrafı (en fazla 8 MB)',file);
-    const help=document.createElement('p');help.className='cc-profile-cover-help';help.textContent='Görselin tamamı kırpılmadan gösterilir. Önerilen oran: 3:1. Seçtiğin görseli yukarıda önizleyebilirsin.';form.append(help);
-    file.onchange=()=>{const f=file.files?.[0];endPreview();if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8388608){file.value='';toast('JPG, PNG veya WebP biçiminde en fazla 8 MB görsel seçin.','err');return}previewUrl=URL.createObjectURL(f);displayCover(previewUrl)};
-    const cancel=document.createElement('button');cancel.type='button';cancel.className='cc-gim-secondary';cancel.textContent='Vazgeç';cancel.onclick=()=>{endPreview();file.value='';h.value=details.headline||'';sp.value=details.specialties||'';remove.checked=false;form.hidden=true};form.append(cancel);
-    const remove=document.createElement('input');remove.type='checkbox';label('Mevcut kapağı kaldır',remove);
-    const save=document.createElement('button');save.type='button';save.className='cc-gim-secondary';save.textContent='Değişiklikleri Kaydet';form.append(save);
-    save.onclick=async()=>{if(String(uid())!==String(id)||serial!==profileSerial)return;save.disabled=true;let uploaded=null;let previous=details.cover_path||null;
-      try{let path=remove.checked?null:previous;const selected=file.files?.[0];
-        if(selected){if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>8388608)throw Error('JPG, PNG veya WebP biçiminde en fazla 8 MB görsel seçin.');
-          const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selected.type];path='covers/'+id+'/'+crypto.randomUUID()+'.'+ext;
-          const u=await c.storage.from('community-media').upload(path,selected,{contentType:selected.type,upsert:false});if(u.error)throw u.error;uploaded=path}
-        const result=await c.from('cc_profile_customization').upsert({user_id:id,cover_path:path,headline:h.value.trim(),specialties:sp.value.trim(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
-        details.cover_path=path;details.headline=h.value.trim();details.specialties=sp.value.trim();headline.textContent=details.headline;showSpecialties(details.specialties);file.value='';remove.checked=false;form.hidden=true;uploaded=null;
-        if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}await setCover(path);if(previous&&previous!==path)await c.storage.from('community-media').remove([previous]);toast('Profil güncellendi.','ok');
-      }catch(e){if(uploaded)await c.storage.from('community-media').remove([uploaded]);toast(e.message||'Profil kaydedilemedi.','err')}finally{save.disabled=false}};
+    const edit=head.querySelector('.ccx-li-action button');if(edit){edit.textContent='Profilimi Düzenle';edit.onclick=()=>window.CCCommunity.openProfile()}
+
   }
   statsAnchor.insertAdjacentElement('afterend',host);await setCover(details.cover_path);
 }
+let miniCoverAccount='',miniCoverCache=null,miniCoverRequest=null,profileEditor=null;
+function coverPosition(v){return Math.max(0,Math.min(100,Math.round(Number(v??50)||0)))}
+async function ownCover(force=false){
+  const id=uid();if(!id)return null;
+  if(miniCoverAccount===id&&!force&&miniCoverCache&&Date.now()<miniCoverCache.expires)return miniCoverCache;
+  if(miniCoverAccount===id&&miniCoverRequest&&!force)return miniCoverRequest;
+  miniCoverAccount=id;
+  const request=(async()=>{const c=await client();if(!c)return null;const result=await c.from('cc_profile_customization').select('cover_path,headline,specialties,cover_position').eq('user_id',id).maybeSingle();if(result.error)throw result.error;
+    const details=result.data||{};let url='';if(details.cover_path){const signed=await c.storage.from('community-media').createSignedUrl(details.cover_path,3600);if(signed.error)throw signed.error;url=signed.data?.signedUrl||''}
+    const value={id,details,url,expires:Date.now()+45*60000};if(String(uid())===String(id))miniCoverCache=value;return value})();
+  miniCoverRequest=request;try{return await request}finally{if(miniCoverRequest===request)miniCoverRequest=null}
+}
+async function refreshMiniCover(force=false){
+  const cover=document.querySelector('#ccxSocialLayout .ccx-profile-card .ccx-profile-cover');if(!cover)return;
+  const placeholder=cover.querySelector(':scope > span');
+  const id=uid();if(!id){cover.querySelector('.cc-mini-cover-image')?.remove();if(placeholder)placeholder.hidden=false;return}
+  if(miniCoverAccount!==id){cover.querySelector('.cc-mini-cover-image')?.remove();if(placeholder)placeholder.hidden=false}
+  try{const value=await ownCover(force);if(!value||String(uid())!==String(value.id))return;let img=cover.querySelector('.cc-mini-cover-image');
+    if(!value.url){img?.remove();if(placeholder)placeholder.hidden=false;return}
+    if(!img){img=document.createElement('img');img.className='cc-mini-cover-image';img.alt='';cover.prepend(img)}
+    img.style.objectPosition='50% '+coverPosition(value.details.cover_position)+'%';if(img.getAttribute('src')!==value.url)img.src=value.url;if(placeholder)placeholder.hidden=true;
+  }catch(e){console.warn('Kapak fotoğrafı:',e)}
+}
+function cancelProfileEditor(){
+  if(profileEditor?.previewUrl)URL.revokeObjectURL(profileEditor.previewUrl);
+  profileEditor=null;$('ccProfileCombinedFields')?.remove();
+}
+async function mountProfileEditor(){
+  cancelProfileEditor();const id=uid();const c=await client();const fields=$('ccxProfBio')?.closest('.ccx-fields');if(!c||!id||!fields)throw Error('Profil düzenleme alanı bulunamadı.');
+  const value=await ownCover(true);if(!value||String(uid())!==String(id))throw Error('Profil bilgileri alınamadı.');
+  const details=value.details;const section=document.createElement('section');section.id='ccProfileCombinedFields';section.className='cc-profile-combined-fields';
+  const title=document.createElement('h4');title.textContent='Kapak ve mesleki bilgiler';section.append(title);
+  const label=(name,input)=>{const l=document.createElement('label');l.textContent=name;l.append(input);section.append(l)};
+  const headline=document.createElement('input');headline.maxLength=120;headline.value=details.headline||'';headline.placeholder='Mesleki başlık';label('Mesleki başlık',headline);
+  const specialties=document.createElement('textarea');specialties.maxLength=300;specialties.value=details.specialties||'';specialties.placeholder='Tarife, ithalat, ihracat';label('Uzmanlık alanları (virgülle ayır)',specialties);
+  const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';label('Kapak fotoğrafı (en fazla 8 MB)',file);
+  const preview=document.createElement('div');preview.className='cc-profile-position-preview';preview.setAttribute('aria-label','Kapak fotoğrafı konum önizlemesi');
+  const img=document.createElement('img');img.alt='Kapak önizlemesi';img.draggable=false;preview.append(img);section.append(preview);
+  const help=document.createElement('p');help.textContent='Görseli yukarı veya aşağı sürükle ya da kaydırıcıyı kullan. Görünen bölüm kaydedilecek.';section.append(help);
+  const position=document.createElement('input');position.type='range';position.min='0';position.max='100';position.step='1';position.value=String(coverPosition(details.cover_position));label('Dikey konum',position);
+  const remove=document.createElement('input');remove.type='checkbox';label('Kapak fotoğrafını kaldır',remove);
+  const state={id,details,headline,specialties,file,position,remove,previewUrl:null};profileEditor=state;
+  const update=()=>{img.style.objectPosition='50% '+position.value+'%';img.hidden=remove.checked||!img.getAttribute('src');preview.classList.toggle('has-photo',!img.hidden)};
+  if(value.url)img.src=value.url;update();
+  position.oninput=update;remove.onchange=update;
+  file.onchange=()=>{const f=file.files?.[0];if(state.previewUrl){URL.revokeObjectURL(state.previewUrl);state.previewUrl=null}if(f&&(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8388608)){file.value='';toast('JPG, PNG veya WebP biçiminde en fazla 8 MB görsel seçin.','err')}
+    if(file.files?.[0]){state.previewUrl=URL.createObjectURL(file.files[0]);img.src=state.previewUrl;remove.checked=false}else if(value.url)img.src=value.url;else img.removeAttribute('src');update()};
+  let drag=null;preview.addEventListener('pointerdown',e=>{if(img.hidden)return;const scale=Math.max(preview.clientWidth/img.naturalWidth,preview.clientHeight/img.naturalHeight),overflow=img.naturalHeight*scale-preview.clientHeight;if(!Number.isFinite(overflow)||overflow<1)return;drag={y:e.clientY,position:Number(position.value),overflow};preview.setPointerCapture(e.pointerId);e.preventDefault()});
+  preview.addEventListener('pointermove',e=>{if(!drag)return;position.value=String(coverPosition(drag.position-(e.clientY-drag.y)/drag.overflow*100));update()});for(const event of ['pointerup','pointercancel','lostpointercapture'])preview.addEventListener(event,()=>{drag=null});
+  fields.append(section);
+}
+async function saveProfileEditor(){
+  const state=profileEditor;if(!state)return;if(String(state.id)!==String(uid()))throw Error('Oturum değişti.');
+  const c=await client(),id=state.id,previous=state.details.cover_path||null;let uploaded=null,path=state.remove.checked?null:previous;
+  try{const selected=state.file.files?.[0];if(selected&&!state.remove.checked){if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>8388608)throw Error('Geçersiz kapak fotoğrafı.');
+    const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selected.type];path='covers/'+id+'/'+crypto.randomUUID()+'.'+ext;const up=await c.storage.from('community-media').upload(path,selected,{contentType:selected.type,upsert:false});if(up.error)throw up.error;uploaded=path}
+    const result=await c.from('cc_profile_customization').upsert({user_id:id,cover_path:path,headline:state.headline.value.trim(),specialties:state.specialties.value.trim(),cover_position:coverPosition(state.position.value),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
+    uploaded=null;state.details.cover_path=path;miniCoverCache=null;if(previous&&previous!==path)await c.storage.from('community-media').remove([previous]);await refreshMiniCover(true);
+  }catch(e){if(uploaded)await c.storage.from('community-media').remove([uploaded]);throw e}
+}
+window.CC_GIM_PROFILE={mountEditor:mountProfileEditor,saveEditor:saveProfileEditor,cancelEditor:cancelProfileEditor,refreshMiniCover};
 function upgradeStars(){
   const host=$('ccGimReviewPanel');if(!host)return;
   for(const select of host.querySelectorAll('.cc-gim-rating select')){
@@ -1228,9 +1284,9 @@ function observe(){
 function init(){
   installTopToast();installStyles();ensureGrossKg();ensureGtipFields();
   patchRpc().catch(()=>{});
-  wrapCommunity();observe();scheduleDecorate();schedulePendingApprovals();setInterval(()=>{if(!document.hidden&&uid())refreshPendingApprovals()},45000);window.addEventListener('focus',schedulePendingApprovals);
+  wrapCommunity();observe();scheduleDecorate();schedulePendingApprovals();refreshMiniCover();setInterval(()=>{if(!document.hidden&&uid())refreshPendingApprovals()},45000);window.addEventListener('focus',schedulePendingApprovals);
   window.addEventListener('cc-authenticated',()=>{db=null;patchRpc().catch(()=>{});setTimeout(()=>{wrapCommunity();scheduleDecorate();schedulePendingApprovals()},80)});
-  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState();activeProfile=null;profileSerial++;$('ccGimProfilePerformance')?.remove();pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals()});
+  window.addEventListener('cc-logged-out',()=>{db=null;cleanupEditState();activeProfile=null;profileSerial++;cancelProfileEditor();miniCoverCache=null;miniCoverAccount='';refreshMiniCover();$('ccGimProfilePerformance')?.remove();pendingApprovals=[];pendingAccount='';pendingReady=false;renderPendingApprovals()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
