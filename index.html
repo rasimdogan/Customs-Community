@@ -7345,16 +7345,16 @@ window.CCCommunity=(()=>{
  function renderFeed(page=feedRows,append=false){
   let box=$('ccxFeed');if(!box)return;
   if(!feedRows.length){box.innerHTML=`<div class="ccx-card ccx-empty">${feedMode==='following'?'Henüz takip ettiğin kişilerden paylaşım yok.':'Henüz paylaşım yok. İlk paylaşımı sen yapabilirsin.'}</div>`;return}
-  if(!append)box.innerHTML=feedRows.map(postHTML).join('');
+  if(!append)box.innerHTML=feedRows.map(p=>postHTML(p,false)).join('');
   else{
    $('ccxFeedEnd')?.remove();
-   box.insertAdjacentHTML('beforeend',page.map(postHTML).join(''))
+   box.insertAdjacentHTML('beforeend',page.map(p=>postHTML(p,false)).join(''))
   }
   box.insertAdjacentHTML('beforeend',`<div id="ccxFeedEnd" class="ccx-feed-end">${feedHasMore?'<span class="ccx-feed-spinner">Daha fazla gönderi yükleniyor…</span>':'<span>Akışın sonuna geldin.</span>'}</div>`);
   queueMicrotask(observeFeedEnd)
  }
  function postHTML(p,profile=false){
-  const prefix=profile?'ccxProfile':'ccx';
+  const prefix=profile===true?'ccxProfile':'ccx';
   let mine=String(p.user_id)===String(uid()),name=p.display_name||p.username||'Kullanıcı';
   let question=isQuestionTopic(p.topic);return `<article class="ccx-card ccx-post ${question?'ccx-question-post':''} ${p.solved?'is-solved':''}" id="${prefix}Post${p.id}">
    ${question?'<div class="ccx-question-ribbon"><span>💬 SORU</span><b>'+topicIcon(p.topic)+' '+esc(p.topic)+'</b>'+(p.solved?'<strong class="ccx-solved-flag">✓ ÇÖZÜLDÜ</strong>':'<small>Yanıtlamak veya işi almak için GİM’i kullanabilirsin.</small>')+'</div>':''}
