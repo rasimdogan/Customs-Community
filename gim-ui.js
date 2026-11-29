@@ -146,10 +146,10 @@ function installStyles(){
     }
   }
   /* Hide the legacy GIM presentation before asynchronous metadata decoration. */
-  #ccxOverlay #ccxFeed article.ccx-post:not(.cc-gim-request-card):has(.ccx-question-ribbon){visibility:hidden!important}
-  #ccxOverlay #ccxFeed article.ccx-post .ccx-question-ribbon{display:none!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.ccx-post:not(.cc-gim-request-card):has(.ccx-question-ribbon){visibility:hidden!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.ccx-post .ccx-question-ribbon{display:none!important}
   /* Dedicated GIM layout. Scope overrides to the feed, above the legacy #ccxOverlay rules. */
-  #ccxOverlay #ccxFeed article.cc-gim-request-card{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card{
     --gim-accent:#286b96;--gim-line:#8bbbd7;--gim-tint:#eaf4fa;--gim-ink:#243a4b;--gim-muted:#657888;--gim-divider:#e5edf2;
     position:relative!important;display:flex!important;flex-direction:column!important;gap:0!important;
     padding:15px 16px 12px 18px!important;margin:0 0 12px!important;min-height:0!important;height:auto!important;
@@ -157,77 +157,77 @@ function installStyles(){
     border-radius:12px!important;background:#fff!important;box-shadow:0 2px 7px rgba(31,56,73,.04)!important;
     overflow:hidden!important;transform:none!important;transition:none!important;
   }
-  #ccxOverlay #ccxFeed article.cc-gim-request-card.cc-gim-expert{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card.cc-gim-expert{
     --gim-accent:#956710;--gim-line:#d9b46b;--gim-tint:#fdf4df;
   }
-  #ccxOverlay #ccxFeed article.cc-gim-request-card:before,
-  #ccxOverlay #ccxFeed article.cc-gim-request-card:after,
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-question-ribbon,
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-topic,
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-comments{display:none!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-head{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card:before,
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card:after,
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-question-ribbon,
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-topic,
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-comments{display:none!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-head{
     display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;
     margin:0!important;padding:0!important;min-height:0!important;border:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-avatar-btn{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-avatar-btn{
     flex:0 0 38px!important;width:38px!important;height:38px!important;padding:0!important;margin:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-avatar{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-avatar{
     width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;
     border-width:1px!important;box-shadow:none!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-user-btn{
     flex:1 1 100px!important;min-width:0!important;padding:0!important;margin:0!important;text-align:left!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn b{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-user-btn b{
     font-size:14px!important;line-height:1.3!important;font-weight:750!important;color:var(--gim-ink)!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-user-btn small{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-user-btn small{
     font-size:11px!important;line-height:1.35!important;color:var(--gim-muted)!important;margin:2px 0 0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-follow-mini{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-follow-mini{
     flex:0 0 auto!important;font-size:11px!important;font-weight:650!important;
     color:var(--gim-accent)!important;padding:4px 0!important;margin:0!important;background:transparent!important;border:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-row{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-meta-row{
     display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;
     flex:0 1 auto!important;gap:4px!important;margin:0 0 0 auto!important;padding:0!important;min-height:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-kind{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-meta-kind{
     display:inline-flex!important;align-items:center!important;gap:5px!important;
     font-size:11px!important;line-height:1.4!important;font-weight:700!important;
     border:0!important;border-radius:5px!important;padding:4px 7px!important;
     color:var(--gim-accent)!important;background:var(--gim-tint)!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-topic{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-meta-topic{
     font-size:11px!important;font-weight:600!important;line-height:1.3!important;color:var(--gim-muted)!important;
     padding:0 1px!important;background:transparent!important;border:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-body{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-body{
     margin:13px 0 12px!important;padding:0!important;min-height:0!important;height:auto!important;
     border:0!important;border-radius:0!important;background:transparent!important;
     color:var(--gim-ink)!important;font-size:15px!important;line-height:1.55!important;overflow-wrap:anywhere!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-media{margin:0 0 12px!important;max-width:100%!important;border-radius:8px!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-actions{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-media{margin:0 0 12px!important;max-width:100%!important;border-radius:8px!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-actions{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;
     margin:0!important;padding:9px 0 0!important;border:0!important;border-top:1px solid var(--gim-divider)!important;
     min-height:0!important;height:auto!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-footer-info{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-footer-info{
     display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;
     font-size:11px!important;line-height:1.4!important;color:var(--gim-muted)!important;min-width:0!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-state{
     display:inline-flex!important;align-items:center!important;gap:5px!important;font-weight:650!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state:before{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-state:before{
     content:'';width:6px;height:6px;border-radius:50%;background:var(--gim-accent);flex:none;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved{color:#277444!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved:before{background:#348653}
-  #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-cost{padding-left:9px;border-left:1px solid var(--gim-divider);white-space:nowrap}
-  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-state.is-solved{color:#277444!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-state.is-solved:before{background:#348653}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-cost{padding-left:9px;border-left:1px solid var(--gim-divider);white-space:nowrap}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
     width:auto!important;min-width:0!important;height:33px!important;min-height:33px!important;max-height:33px!important;
     padding:0 11px!important;margin:0 0 0 auto!important;box-sizing:border-box!important;
@@ -235,23 +235,23 @@ function installStyles(){
     border:1px solid var(--gim-line)!important;border-radius:7px!important;background:var(--gim-tint)!important;color:var(--gim-accent)!important;
     box-shadow:none!important;transform:none!important;animation:none!important;filter:none!important;transition:none!important;cursor:pointer!important;
   }
-  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-answer{background:var(--gim-accent)!important;color:#fff!important;border-color:var(--gim-accent)!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:hover{background:var(--gim-accent)!important;color:#fff!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:focus-visible{outline:2px solid var(--gim-accent)!important;outline-offset:3px!important}
-  #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action svg{width:14px!important;height:14px!important;flex:none;stroke:currentColor;fill:none}
-  body.dark #ccxOverlay #ccxFeed article.cc-gim-request-card{
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-answer{background:var(--gim-accent)!important;color:#fff!important;border-color:var(--gim-accent)!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action:hover{background:var(--gim-accent)!important;color:#fff!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action:focus-visible{outline:2px solid var(--gim-accent)!important;outline-offset:3px!important}
+  #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action svg{width:14px!important;height:14px!important;flex:none;stroke:currentColor;fill:none}
+  body.dark #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card{
     --gim-ink:#e3edf5;--gim-muted:#a6b8c7;--gim-divider:#2c4356;--gim-accent:#92c5e6;--gim-line:#416984;--gim-tint:#213a50;background:#122438!important;
   }
-  body.dark #ccxOverlay #ccxFeed article.cc-gim-request-card.cc-gim-expert{--gim-accent:#e8c47a;--gim-line:#887040;--gim-tint:#3d3526}
-  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-answer,
-  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action:hover{color:#142638!important}
-  body.dark #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-state.is-solved{color:#8ed2a5!important}
+  body.dark #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card.cc-gim-expert{--gim-accent:#e8c47a;--gim-line:#887040;--gim-tint:#3d3526}
+  body.dark #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-answer,
+  body.dark #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action:hover{color:#142638!important}
+  body.dark #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-state.is-solved{color:#8ed2a5!important}
   @media(max-width:540px){
-    #ccxOverlay #ccxFeed article.cc-gim-request-card{padding:12px 12px 10px 14px!important}
-    #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-head{gap:8px!important}
-    #ccxOverlay #ccxFeed .cc-gim-request-card .cc-gim-meta-row{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;margin:0!important;gap:8px!important}
-    #ccxOverlay #ccxFeed .cc-gim-request-card .ccx-post-body{margin:10px 0!important;font-size:14px!important}
-    #ccxOverlay #ccxFeed .cc-gim-request-card button.cc-gim-action{height:36px!important;min-height:36px!important;max-height:36px!important}
+    #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) article.cc-gim-request-card{padding:12px 12px 10px 14px!important}
+    #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-head{gap:8px!important}
+    #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .cc-gim-meta-row{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;margin:0!important;gap:8px!important}
+    #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card .ccx-post-body{margin:10px 0!important;font-size:14px!important}
+    #ccxOverlay :is(#ccxFeed,#ccxProfilePosts) .cc-gim-request-card button.cc-gim-action{height:36px!important;min-height:36px!important;max-height:36px!important}
   }
 
   #ccqAskModal.cc-gim-edit-mode .ccq-job-create-dialog{border:1px solid #d3e1e9!important}
@@ -649,15 +649,15 @@ async function goToJob(jobId){
   const c=window.CCCommunity;
   if(!c?.openJobs)return;
   try{
+    if(!$('ccxUserProfilePage')?.hidden)c.closePublicProfile?.();
     await c.openJobs();
     await c.openJobDetail?.(Number(jobId));
   }catch(e){toast(e.message||'GİM açılamadı.','err')}
 }
 
-function cardIds(){
-  return [...document.querySelectorAll('#ccxFeed article.ccx-post[id^="ccxPost"]')]
-    .map(el=>Number(el.id.slice(7))).filter(id=>Number.isSafeInteger(id)&&id>0);
-}
+function gimPostCards(){return [...document.querySelectorAll('#ccxFeed article.ccx-post[id^="ccxPost"],#ccxProfilePosts article.ccx-post[id^="ccxProfilePost"]')]}
+function gimPostId(card){return Number(card.id.replace(/^ccx(?:Profile)?Post/,''))}
+function cardIds(){return gimPostCards().map(gimPostId).filter(id=>Number.isSafeInteger(id)&&id>0)}
 function makeActions(row,card,own){
   const actions=card.querySelector('.ccx-post-actions');
   if(!actions)return;
@@ -688,8 +688,8 @@ function ensureMetaRow(row,card){
   meta.replaceChildren(kind,topic);
   head.appendChild(meta);
 }
-function decorateCard(row){
-  const card=$('ccxPost'+row.post_id);if(!card)return;
+function decorateCard(row,card){
+  if(!card)return;
   const own=String(row.asker_id)===String(uid())||(!uid()&&(card.dataset.ccGimOwn==='1'||!!card.querySelector('.ccx-post-actions button[onclick*="startEdit"]')));
   card.dataset.ccGimOwn=own?'1':'0';
   const key=[row.job_id,row.mode,row.topic,row.status,!!row.solved,own].join('|');
@@ -711,9 +711,9 @@ async function decorate(){
   const {data,error}=await c.rpc('cc_question_job_meta',{p_post_ids:ids});
   if(error)return;
   const jobPosts=new Set((data||[]).map(x=>Number(x.post_id)));
-  (data||[]).forEach(decorateCard);
+  const cards=gimPostCards();(data||[]).forEach(row=>cards.filter(card=>gimPostId(card)===Number(row.post_id)).forEach(card=>decorateCard(row,card)));
   document.querySelectorAll('.cc-gim-request-card').forEach(card=>{
-    const id=Number(String(card.id||'').replace('ccxPost',''));
+    const id=gimPostId(card);
     if(!jobPosts.has(id)){
       card.classList.remove('cc-gim-request-card','cc-gim-community','cc-gim-expert','is-gim-solved');
       delete card.dataset.ccGimJobId;delete card.dataset.ccGimMode;
@@ -871,7 +871,7 @@ function paintGimStatus(el,state){
   if(k)el.dataset.gimState=k;
 }
 function paintGimCards(){
-  for(const el of document.querySelectorAll('#ccjobsList .ccjobs-status,#ccxFeed .cc-gim-state,#ccfmDetailStatus'))paintGimStatus(el);
+  for(const el of document.querySelectorAll('#ccjobsList .ccjobs-status,#ccxFeed .cc-gim-state,#ccxProfilePosts .cc-gim-state,#ccfmDetailStatus'))paintGimStatus(el);
 }
 let pendingApprovals=[],pendingAccount='',pendingReady=false,pendingBusy=false,pendingTimer=null,pendingExpanded=false;
 function renderPendingApprovals(){
@@ -1274,7 +1274,7 @@ function observe(){
         if(b.textContent.trim()==='Uyuşmazlık Aç')b.textContent='Yöneticiye İlet';
       }
       if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('#ccjobsList .ccjobs-card')||n.querySelector?.('#ccjobsList .ccjobs-card')))))scheduleCommunityCards();
-      const selector='#ccxFeed article.ccx-post[id^="ccxPost"]';
+      const selector='#ccxFeed article.ccx-post[id^="ccxPost"],#ccxProfilePosts article.ccx-post[id^="ccxProfilePost"]';
       if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))scheduleDecorate();
     }
   });
