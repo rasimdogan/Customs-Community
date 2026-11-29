@@ -58,6 +58,7 @@ function installStyles(){
   .cc-gim-answer-choice p{white-space:pre-wrap;overflow-wrap:anywhere}
   .cc-gim-winner{display:inline-block;color:#267344;background:#e2f3e7;padding:6px 9px;border-radius:7px;font-weight:700}
   .cc-gim-wallet-secured{display:block;font-size:13px;color:#926400;font-weight:700;margin-top:5px}
+  .ccfm-tabs button[data-jobview="archive"]{display:none!important}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
   #ccjobsDetailModal:not([hidden]){
     position:fixed!important;inset:0!important;box-sizing:border-box!important;
@@ -1047,6 +1048,13 @@ function wrapCommunity(){
   if(typeof c.loadJobs==='function'){const base=c.loadJobs;c.loadJobs=async function(){const r=await base.apply(this,arguments);scheduleCommunityCards();return r}}
   if(typeof c.refreshTokenBalance==='function'){const base=c.refreshTokenBalance;c.refreshTokenBalance=async function(){const r=await base.apply(this,arguments);await refreshGimWallet();return r}}
   for(const name of ['openUser','openMe'])if(typeof c[name]==='function'){const base=c[name];c[name]=async function(id){activeProfile=name==='openMe'?uid():id;const target=activeProfile;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target)await showGimPerformance(target);return r}}
+  if(typeof c.setJobsView==='function'){
+    const base=c.setJobsView;
+    c.setJobsView=function(view,button){
+      if(view==='archive')return base.call(this,'delivered',document.querySelector('.ccfm-tabs button[data-jobview="delivered"]'));
+      return base.apply(this,arguments);
+    };
+  }
   c.openGimJob=goToJob;
   c.editGimJob=openEdit;
   wrapped=true;
