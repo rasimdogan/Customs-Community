@@ -7132,6 +7132,7 @@ window.CCCommunity=(()=>{
   let av=$('ccxComposerAvatar');if(av)av.outerHTML=avatar(my.avatar_url,my.display_name,my.username,'ccx-avatar').replace('class="ccx-avatar"','id="ccxComposerAvatar" class="ccx-avatar"');
   window.CC_MEMBERSHIP?.decorateOwn?.();
   let boxes=$('ccxMyStats')?.querySelectorAll('strong');if(boxes?.length===3){boxes[0].textContent=stats.posts||0;boxes[1].textContent=stats.followers||0;boxes[2].textContent=stats.following||0}
+  window.CC_GIM_PROFILE?.refreshMiniCover?.();
  }
  function ccFullNameOK(v){return String(v||'').trim().split(/\s+/).filter(Boolean).length>=2}
  let loadMePromise=null, lastProfileToastAt=0;
@@ -7708,6 +7709,7 @@ window.CCCommunity=(()=>{
  }
  async function openUser(target){
   if(!await ensure()||!target)return;
+  if(document.querySelector('.ccx-inline-profile-editor'))closeProfile();
   closeConnections();
   let page=$('ccxUserProfilePage');if(!page)return;
   if(page.hidden)profileReturnView=!$('ccxHubPanel')?.hidden?'hub':!$('ccxCardLibraryPanel')?.hidden?'cards':'social';
@@ -7725,7 +7727,7 @@ window.CCCommunity=(()=>{
    <div class="ccx-li-head">
     <div class="ccx-li-avatar">${avatar(url,p.display_name,p.username,'ccx-avatar')}<div id="cc92PublicBadge" aria-label="Üye rozeti"></div></div>
     <div class="ccx-li-title"><h3>${esc(p.display_name||p.username)}</h3><small>@${esc(p.username)}</small><span class="cc-professional-identity cc-professional-identity--public">${esc(identityLabel(p.membership_plan,p.professional_title))}</span><p>${esc(p.bio||'Henüz kısa bir biyografi eklenmemiş.')}</p></div>
-    <div class="ccx-li-action">${p.mine?'<button class="ccx-primary" onclick="CCCommunity.closePublicProfile();CCCommunity.openProfile()">Profilimi Düzenle</button>':`<button class="ccx-primary" onclick="CCCommunity.toggleFollow('${p.user_id}')">${p.following_target?'Takipten Çık':'Takip Et'}</button>`}</div>
+    <div class="ccx-li-action">${p.mine?'<button class="ccx-primary" onclick="CCCommunity.openProfile()">Profilimi Düzenle</button>':`<button class="ccx-primary" onclick="CCCommunity.toggleFollow('${p.user_id}')">${p.following_target?'Takipten Çık':'Takip Et'}</button>`}</div>
    </div>
    <div class="ccx-public-stats ccx-li-stats"><button onclick="CCCommunity.selectUserTab('posts')"><strong>${Number(p.posts_count||0)}</strong><small>Gönderi</small></button><button onclick="CCCommunity.openConnections('${p.user_id}','followers')"><strong>${Number(p.followers_count||0)}</strong><small>Takipçi</small></button><button onclick="CCCommunity.openConnections('${p.user_id}','following')"><strong>${Number(p.following_count||0)}</strong><small>Takip Edilen</small></button></div>
    <nav class="ccx-user-tabs" aria-label="Profil içerikleri">
@@ -7762,6 +7764,7 @@ window.CCCommunity=(()=>{
   profilePostLoading=false
  }
  function closePublicProfile(){
+  if(document.querySelector('.ccx-inline-profile-editor'))closeProfile();
   if($('ccxUserProfilePage')?.hidden)return;
   lastPublicUser=null;profilePostRows=[];profilePostCursor=null;profilePostLoading=false;
   $('ccxUserProfilePage').hidden=true;$('ccxOverlay')?.classList.remove('ccx-profile-page-open');
@@ -7800,7 +7803,17 @@ window.CCCommunity=(()=>{
  function closeConnections(){connectionsContext=null;$('ccxConnectionsBackdrop')?.classList.remove('open')}
 
  async function openProfile(){
-  $('ccxProfileBackdrop').classList.add('open');
+  if(!await ensure()||!uid())return;
+  if($('ccxUserProfilePage')?.hidden||String(lastPublicUser)!==String(uid())||!$('ccxPublicProfile')?.querySelector('.ccx-li-head')){
+   await window.CCCommunity.openUser(uid());
+  }
+  const native=$('ccxPublicProfile'),tabs=native?.querySelector('.ccx-user-tabs'),backdrop=$('ccxProfileBackdrop');
+  if(!tabs||!backdrop||String(lastPublicUser)!==String(uid())){toast('Profil sayfası açılamadı.','err');return}
+  let drawer=document.querySelector('.ccx-inline-profile-editor')||backdrop.querySelector('.ccx-drawer');
+  if(!drawer)return;
+  if(drawer.classList.contains('ccx-inline-profile-editor')){drawer.scrollIntoView({block:'start',behavior:'smooth'});return}
+  backdrop.classList.remove('open');drawer.classList.remove('ccx-drawer');drawer.classList.add('ccx-inline-profile-editor');drawer.removeAttribute('aria-modal');tabs.before(drawer);
+  const title=drawer.querySelector('.ccx-drawer-head h3');if(title)title.textContent='Profilimi Düzenle';
   try{if(!my)await loadMe()}catch(e){toast(e.message||e,'err');return}
   try{if(!my.avatar_url&&my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}
   $('ccxProfName').value=my.display_name||'';$('ccxProfUsername').value=my.username||'';$('ccxProfEmail').value=my.email||'';$('ccxProfBio').value=my.bio||'';if($('ccxIdentityPreview'))$('ccxIdentityPreview').textContent=identityLabel(my.membership_plan,my.professional_title);
@@ -7808,8 +7821,16 @@ window.CCCommunity=(()=>{
   $('ccxProfileStatsLine').textContent=(stats.posts||0)+' gönderi · '+(stats.followers||0)+' takipçi · '+(stats.following||0)+' takip';
   $('ccxProfileAvatar').innerHTML=my.avatar_url?`<img src="${esc(my.avatar_url)}" alt="">`:esc(initials(my.display_name,my.username));
   window.CC_MEMBERSHIP?.decorateOwn?.();
+  try{await window.CC_GIM_PROFILE?.mountEditor?.()}catch(e){toast(e.message||'Kapak bilgileri yüklenemedi.','err')}
+  drawer.scrollIntoView({block:'start',behavior:'smooth'});
  }
- function closeProfile(){avatarData='';$('ccxAvatarInput')&&($('ccxAvatarInput').value='');$('ccxProfileBackdrop')?.classList.remove('open')}
+ function closeProfile(){
+  avatarData='';$('ccxAvatarInput')&&($('ccxAvatarInput').value='');
+  window.CC_GIM_PROFILE?.cancelEditor?.();
+  const backdrop=$('ccxProfileBackdrop'),drawer=document.querySelector('.ccx-inline-profile-editor');
+  if(drawer&&backdrop){drawer.classList.remove('ccx-inline-profile-editor');drawer.classList.add('ccx-drawer');drawer.setAttribute('aria-modal','true');backdrop.append(drawer)}
+  backdrop?.classList.remove('open');
+ }
  function pickAvatar(input){
   let f=input.files?.[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024){toast('Profil görseli JPG, PNG veya WEBP olmalı ve 8 MB’ı geçmemeli.','err');input.value='';return}
   let r=new FileReader;r.onload=()=>{avatarData=String(r.result||'');$('ccxProfileAvatar').innerHTML=`<img src="${esc(avatarData)}" alt="">`};r.readAsDataURL(f)
@@ -7817,7 +7838,7 @@ window.CCCommunity=(()=>{
  async function saveProfile(){
   let email=$('ccxProfEmail').value.trim(),name=$('ccxProfName').value.trim(),bio=$('ccxProfBio').value.trim(),libraryPublic=!!$('ccxLibraryPublic')?.checked;if(!emailOK(email)){toast('Geçerli bir e-posta adresi zorunlu.','err');return}if(!ccFullNameOK(name)){toast('Ad ve soyadını birlikte yazmalısın.','err');return}
   let btn=$('ccxProfileSave');btn.disabled=true;
-  try{let oldPlan=my?.membership_plan||'free',oldTitle=my?.professional_title||null,j=await profileApi('update',{email,display_name:name,bio,avatar_data:avatarData||''});let setRes=await sb.rpc('cc_community_set_library_public',{p_public:libraryPublic});if(setRes.error)throw setRes.error;my=j.profile||my;my.membership_plan=oldPlan;my.professional_title=oldTitle;try{let ir=await sb.rpc('cc_public_identity',{p_target:uid()}),ii=Array.isArray(ir.data)?ir.data[0]:ir.data;if(!ir.error&&ii){my.membership_plan=ii.membership_plan||'free';my.professional_title=ii.professional_title||null}}catch{}profileComplete=emailOK(my.email)&&ccFullNameOK(my.display_name);avatarData='';try{if(my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}try{Object.assign(window.CC_AUTH.getProfile(),{display_name:my.display_name,email:my.email,bio:my.bio,avatar_path:my.avatar_path,membership_plan:my.membership_plan,professional_title:my.professional_title})}catch{}let top=document.getElementById('ccUserName');if(top)top.textContent=(my.display_name||my.username||'Kullanıcı')+(window.CC_AUTH.getProfile()?.role==='admin'?' · Yönetici':'');renderProfileGate();renderMy();closeProfile();toast('Profil güncellendi.','ok');await loadFeed(true)}catch(e){toast(e.message||e,'err')}finally{btn.disabled=false}
+  try{let oldPlan=my?.membership_plan||'free',oldTitle=my?.professional_title||null,j=await profileApi('update',{email,display_name:name,bio,avatar_data:avatarData||''});let setRes=await sb.rpc('cc_community_set_library_public',{p_public:libraryPublic});if(setRes.error)throw setRes.error;await window.CC_GIM_PROFILE?.saveEditor?.();my=j.profile||my;my.membership_plan=oldPlan;my.professional_title=oldTitle;try{let ir=await sb.rpc('cc_public_identity',{p_target:uid()}),ii=Array.isArray(ir.data)?ir.data[0]:ir.data;if(!ir.error&&ii){my.membership_plan=ii.membership_plan||'free';my.professional_title=ii.professional_title||null}}catch{}profileComplete=emailOK(my.email)&&ccFullNameOK(my.display_name);avatarData='';try{if(my.avatar_path)my.avatar_url=await sign(my.avatar_path)}catch{}try{Object.assign(window.CC_AUTH.getProfile(),{display_name:my.display_name,email:my.email,bio:my.bio,avatar_path:my.avatar_path,membership_plan:my.membership_plan,professional_title:my.professional_title})}catch{}let top=document.getElementById('ccUserName');if(top)top.textContent=(my.display_name||my.username||'Kullanıcı')+(window.CC_AUTH.getProfile()?.role==='admin'?' · Yönetici':'');renderProfileGate();renderMy();closeProfile();toast('Profil güncellendi.','ok');await window.CCCommunity.openUser(uid())}catch(e){toast(e.message||e,'err')}finally{btn.disabled=false}
  }
 
  async function refreshNotificationBadge(){
@@ -11429,7 +11450,7 @@ body.dark .cc-gim-info-muted{color:#aabfcf!important}body.dark .cc-gim-info-mess
 #ccxJobsPanel .ccfm-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
 #ccxJobsPanel .ccfm-command{grid-template-columns:minmax(0,1fr)!important}
 @media(max-width:680px){#ccxJobsPanel .ccfm-tabs,#ccxJobsPanel .ccfm-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style><script src="gim-ui.js?v=20261129-profile-8b0cad8"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
+</style><script src="gim-ui.js?v=20261129-profile-e2d16e7"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
 /* Customs Community · Fazıl Çalışma Merkezi birleşik masaüstü/mobil düzen · 20.11.2026 */
 #view-home .cc-fcm{padding:20px 22px 17px!important;box-sizing:border-box;min-width:0;overflow:hidden}
 #view-home .cc-fcm *{box-sizing:border-box}
