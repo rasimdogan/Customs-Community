@@ -91,6 +91,19 @@ function installStyles(){
   .cc-profile-custom-form{margin-top:14px;padding:12px;background:#f3f7fa;border-radius:10px}
   .cc-profile-custom-form label{display:block;margin:10px 0;font-weight:600;font-size:14px}
   .cc-profile-custom-form input:not([type=checkbox]),.cc-profile-custom-form textarea{display:block;width:100%;padding:9px;margin:5px 0;border:1px solid #c9d9e4;border-radius:7px;background:white;color:#243a4b}
+  #ccxPublicProfile .ccx-li-cover.cc-profile-native-cover{height:auto!important;aspect-ratio:3 / 1;min-height:0!important;max-height:none!important;position:relative;overflow:hidden;background:linear-gradient(120deg,#173b57,#397c9e)!important}
+  #ccxPublicProfile .cc-profile-cover-image,#ccxPublicProfile .cc-profile-cover-blur{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #ccxPublicProfile .cc-profile-cover-image{object-fit:contain;z-index:1}
+  #ccxPublicProfile .cc-profile-cover-blur{object-fit:cover;filter:blur(18px) brightness(.65);transform:scale(1.15)}
+  #ccxPublicProfile .cc-profile-native-cover [hidden]{display:none!important}
+  #ccxPublicProfile .cc-profile-cover-edit{z-index:3;top:8px;bottom:auto;right:8px;font-size:12px!important;padding:6px 10px!important}
+  #ccxPublicProfile .cc-profile-native-cover.has-photo+.ccx-li-head{margin-top:0!important;padding-top:12px!important}
+  #ccxPublicProfile .cc-profile-native-cover.has-photo+.ccx-li-head .ccx-li-title{padding-top:0!important}
+  #ccxPublicProfile .cc-profile-integrated{margin:0 24px 16px;padding:0;border:0;background:none}
+  #ccxPublicProfile .cc-profile-headline{font-size:15px;font-weight:650;line-height:1.4}
+  #ccxPublicProfile .cc-profile-headline:empty,#ccxPublicProfile .cc-profile-specialties:empty{display:none}
+  #ccxPublicProfile .cc-profile-cover-help{font-size:13px;color:#5e7283}
+  @media(max-width:650px){#ccxPublicProfile .cc-profile-integrated{margin:0 12px 12px}#ccxPublicProfile .cc-profile-cover-edit{font-size:11px!important}}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
   #ccjobsDetailModal:not([hidden]){
     position:fixed!important;inset:0!important;box-sizing:border-box!important;
@@ -923,32 +936,46 @@ async function showGimPerformance(id){
   const own=String(id)===String(uid());
   const [perf,custom,wallet]=await Promise.all([c.rpc('cc_gim_performance',{p_worker:id}),c.from('cc_profile_customization').select('cover_path,headline,specialties').eq('user_id',id).maybeSingle(),own?c.rpc('cc_gim_wallet'):Promise.resolve({data:null})]);
   if(serial!==profileSerial||String(activeProfile)!==String(id))return;
-  const page=$('ccxUserProfilePage');if(!page||page.hidden)return;
+  const page=$('ccxUserProfilePage'),native=$('ccxPublicProfile');if(!page||page.hidden||!native)return;
+  const cover=native.querySelector('.ccx-li-cover'),head=native.querySelector('.ccx-li-head'),identity=head?.querySelector('.ccx-li-title'),statsAnchor=native.querySelector('.ccx-li-stats');
+  if(!cover||!head||!identity||!statsAnchor||String(window.CCCommunity?.currentUserId?.())!==String(id))return;
   const row=perf.data?.[0],details=custom.data||{},balance=wallet.data?.[0];
   $('ccGimProfilePerformance')?.remove();
-  const host=document.createElement('section');host.id='ccGimProfilePerformance';host.className='cc-profile-enhanced';
-  const cover=document.createElement('div');cover.className='cc-profile-cover';host.append(cover);
-  const image=document.createElement('img');image.alt='Profil kapak fotoğrafı';image.hidden=true;cover.append(image);
-  const setCover=async path=>{image.hidden=true;image.removeAttribute('src');if(!path)return;const signed=await c.storage.from('community-media').createSignedUrl(path,3600);if(serial!==profileSerial)return;if(!signed.error&&signed.data?.signedUrl){image.src=signed.data.signedUrl;image.hidden=false}};
-  const body=document.createElement('div');body.className='cc-profile-enhanced-body';host.append(body);
-  const title=document.createElement('h3');title.textContent='Mesleki Profil';body.append(title);
+  native.querySelectorAll('.cc-profile-added').forEach(e=>e.remove());
+  const host=document.createElement('div');host.id='ccGimProfilePerformance';host.className='cc-profile-integrated';
+  host.dataset.profileId=String(id);
+  cover.classList.add('cc-profile-native-cover');
+  const placeholder=cover.querySelector(':scope > span');
+  const blur=document.createElement('img');blur.className='cc-profile-cover-blur cc-profile-added';blur.alt='';blur.setAttribute('aria-hidden','true');blur.hidden=true;cover.append(blur);
+  const image=document.createElement('img');image.className='cc-profile-cover-image cc-profile-added';image.alt='Profil kapak fotoğrafı';image.hidden=true;cover.append(image);
+  let savedUrl='';
+  const displayCover=url=>{image.hidden=!url;blur.hidden=!url;cover.classList.toggle('has-photo',!!url);if(placeholder)placeholder.hidden=!!url;if(url){image.src=url;blur.src=url}else{image.removeAttribute('src');blur.removeAttribute('src')}};
+  const setCover=async path=>{if(!path){savedUrl='';displayCover('');return}const signed=await c.storage.from('community-media').createSignedUrl(path,3600);if(serial!==profileSerial)return;if(!signed.error&&signed.data?.signedUrl){savedUrl=signed.data.signedUrl;displayCover(savedUrl)}};
+  const body=host;
   const headline=document.createElement('p');headline.className='cc-profile-headline';headline.textContent=details.headline||'';
   const specialties=document.createElement('div');specialties.className='cc-profile-specialties';
   function showSpecialties(value){specialties.replaceChildren();for(const item of String(value||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,15)){const chip=document.createElement('span');chip.textContent=item;specialties.append(chip)}}
-  showSpecialties(details.specialties);body.append(headline,specialties);
+  headline.classList.add('cc-profile-added');specialties.classList.add('cc-profile-added');
+  showSpecialties(details.specialties);
+  const bio=identity.querySelector('p');if(bio){bio.before(headline,specialties)}else identity.append(headline,specialties);
   if(row){const stats=document.createElement('div');stats.className='cc-profile-stats-grid';
     const cell=(label,value)=>{const el=document.createElement('div');const l=document.createElement('small');l.textContent=label;el.append(l);if(value instanceof Node)el.append(value);else{const b=document.createElement('strong');b.textContent=value;el.append(b)}stats.append(el)};
     cell('Ortalama değerlendirme',makeScore(row.average_score));cell('Tamamlanan iş',String(row.completed));cell('Değerlendirme',String(row.review_count));body.append(stats)}
   if(own){const walletBox=document.createElement('div');walletBox.id='ccProfileWallet';walletBox.className='cc-profile-wallet';
     for(const [label,value] of [['Kullanılabilir Token',balance?.available],['Güvencedeki Token',balance?.secured]]){const cell=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=value==null?'—':String(value);cell.append(l,v);walletBox.append(cell)}
     const privateText=document.createElement('small');privateText.textContent='Yalnızca sen görebilirsin.';walletBox.append(privateText);body.append(walletBox);
-    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit';edit.type='button';edit.textContent='Profili Özelleştir';cover.append(edit);
+    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit cc-profile-added';edit.type='button';edit.textContent='Profili Özelleştir';cover.append(edit);
     const form=document.createElement('div');form.className='cc-profile-custom-form';form.hidden=true;body.append(form);
-    edit.onclick=()=>{form.hidden=!form.hidden};
+    let previewUrl=null;
+    const endPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}displayCover(savedUrl)};
+    edit.onclick=()=>{form.hidden=!form.hidden;if(form.hidden)endPreview();else form.scrollIntoView({block:'nearest',behavior:'smooth'})};
     const label=(text,element)=>{const l=document.createElement('label');l.textContent=text;l.append(element);form.append(l)};
     const h=document.createElement('input');h.maxLength=120;h.value=details.headline||'';h.placeholder='Örn. Gümrük ve dış ticaret uzmanı';label('Mesleki başlık',h);
     const sp=document.createElement('textarea');sp.maxLength=300;sp.value=details.specialties||'';sp.placeholder='Tarife, menşe, ithalat, YYS';label('Uzmanlık alanları (virgülle ayır)',sp);
     const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';label('Kapak fotoğrafı (en fazla 8 MB)',file);
+    const help=document.createElement('p');help.className='cc-profile-cover-help';help.textContent='Görselin tamamı kırpılmadan gösterilir. Önerilen oran: 3:1. Seçtiğin görseli yukarıda önizleyebilirsin.';form.append(help);
+    file.onchange=()=>{const f=file.files?.[0];endPreview();if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8388608){file.value='';toast('JPG, PNG veya WebP biçiminde en fazla 8 MB görsel seçin.','err');return}previewUrl=URL.createObjectURL(f);displayCover(previewUrl)};
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='cc-gim-secondary';cancel.textContent='Vazgeç';cancel.onclick=()=>{endPreview();file.value='';h.value=details.headline||'';sp.value=details.specialties||'';remove.checked=false;form.hidden=true};form.append(cancel);
     const remove=document.createElement('input');remove.type='checkbox';label('Mevcut kapağı kaldır',remove);
     const save=document.createElement('button');save.type='button';save.className='cc-gim-secondary';save.textContent='Değişiklikleri Kaydet';form.append(save);
     save.onclick=async()=>{if(String(uid())!==String(id)||serial!==profileSerial)return;save.disabled=true;let uploaded=null;let previous=details.cover_path||null;
@@ -958,10 +985,10 @@ async function showGimPerformance(id){
           const u=await c.storage.from('community-media').upload(path,selected,{contentType:selected.type,upsert:false});if(u.error)throw u.error;uploaded=path}
         const result=await c.from('cc_profile_customization').upsert({user_id:id,cover_path:path,headline:h.value.trim(),specialties:sp.value.trim(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
         details.cover_path=path;details.headline=h.value.trim();details.specialties=sp.value.trim();headline.textContent=details.headline;showSpecialties(details.specialties);file.value='';remove.checked=false;form.hidden=true;uploaded=null;
-        await setCover(path);if(previous&&previous!==path)await c.storage.from('community-media').remove([previous]);toast('Profil güncellendi.','ok');
+        if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}await setCover(path);if(previous&&previous!==path)await c.storage.from('community-media').remove([previous]);toast('Profil güncellendi.','ok');
       }catch(e){if(uploaded)await c.storage.from('community-media').remove([uploaded]);toast(e.message||'Profil kaydedilemedi.','err')}finally{save.disabled=false}};
   }
-  page.prepend(host);await setCover(details.cover_path);
+  statsAnchor.insertAdjacentElement('afterend',host);await setCover(details.cover_path);
 }
 function upgradeStars(){
   const host=$('ccGimReviewPanel');if(!host)return;
@@ -1160,7 +1187,9 @@ function wrapCommunity(){
 
   if(typeof c.loadJobs==='function'){const base=c.loadJobs;c.loadJobs=async function(){const r=await base.apply(this,arguments);scheduleCommunityCards();schedulePendingApprovals();return r}}
   if(typeof c.refreshTokenBalance==='function'){const base=c.refreshTokenBalance;c.refreshTokenBalance=async function(){const r=await base.apply(this,arguments);await refreshGimWallet();return r}}
-  for(const name of ['openUser','openMe'])if(typeof c[name]==='function'){const base=c[name];c[name]=async function(id){activeProfile=name==='openMe'?uid():id;const target=activeProfile;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target)await showGimPerformance(target);return r}}
+  if(typeof c.openUser==='function'){const base=c.openUser;c.openUser=async function(id){activeProfile=String(id);const target=activeProfile;profileSerial++;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target===activeProfile)await showGimPerformance(target);return r}}
+  if(typeof c.openMe==='function')c.openMe=function(){const id=uid();if(id)return c.openUser(id)};
+  if(typeof c.closePublicProfile==='function'){const base=c.closePublicProfile;c.closePublicProfile=function(){activeProfile=null;profileSerial++;return base.apply(this,arguments)}}
   if(typeof c.setJobsView==='function'){
     const base=c.setJobsView;
     c.setJobsView=function(view,button){
