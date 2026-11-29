@@ -6233,7 +6233,7 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
   </section>
 
   <section id="ccxUserProfilePage" class="ccx-user-page" hidden aria-label="Üye profili">
-   <div class="ccx-user-page-bar cc-profile-toolbar"><button id="ccProfileBack" class="cc-profile-btn cc-profile-btn-secondary" type="button" onclick="CC_ACCOUNT_UI.back()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span id="ccProfileBackLabel">Geri dön</span></button><h2 id="ccProfilePageTitle">Profil</h2>
+   <div class="ccx-user-page-bar cc-profile-toolbar"><button id="ccProfileBack" class="cc-profile-btn cc-profile-btn-secondary" type="button" onclick="CC_ACCOUNT_UI.back()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span id="ccProfileBackLabel">Geri dön</span></button><h2 id="ccProfilePageTitle" hidden>Ayarlar</h2>
 <details id="ccProfileSettingsMenu" class="cc-profile-settings-menu" hidden><summary class="cc-profile-btn cc-profile-btn-secondary" aria-label="Profil ayarları" title="Ayarlar"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg><span>Ayarlar</span></summary><div class="cc-profile-settings-dropdown"><button type="button" onclick="CC_ACCOUNT_UI.open('general')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2.7v-.05A1.7 1.7 0 0 0 11.3 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.9 15a1.7 1.7 0 0 0-1.55-1H6v-2.7h.35A1.7 1.7 0 0 0 7.9 10.3a1.7 1.7 0 0 0-.34-1.88l-.06-.06L9.36 6.5l.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1-1.55V5H15v.35a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.55 1H21V14h-.05a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Hesap ayarları</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('membership')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Üyelik ve ödemeler</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('payments')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0V5a2 2 0 0 1 2-2h12"/><path d="M21 11h-5v4h5"/></svg><span>Ödemelerim</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('invoices')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg><span>Faturalarım</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('password')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Şifre değiştir</span></button></div></details></div>
 <section id="ccProfileAccountPanel" class="cc-profile-account-panel" hidden aria-label="Hesap ayarları">
  <nav class="cc-settings-nav" aria-label="Ayarlar bölümleri"><h3>Hesabım</h3><button type="button" class="cc-settings-nav-item" data-settings-section="general" onclick="CC_ACCOUNT_UI.open('general')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2.7v-.05A1.7 1.7 0 0 0 11.3 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.9 15a1.7 1.7 0 0 0-1.55-1H6v-2.7h.35A1.7 1.7 0 0 0 7.9 10.3a1.7 1.7 0 0 0-.34-1.88l-.06-.06L9.36 6.5l.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1-1.55V5H15v.35a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.55 1H21V14h-.05a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Hesap ayarları</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="membership" onclick="CC_ACCOUNT_UI.open('membership')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Üyelik ve ödemeler</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="payments" onclick="CC_ACCOUNT_UI.open('payments')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0V5a2 2 0 0 1 2-2h12"/><path d="M21 11h-5v4h5"/></svg><span>Ödemelerim</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="invoices" onclick="CC_ACCOUNT_UI.open('invoices')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg><span>Faturalarım</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="password" onclick="CC_ACCOUNT_UI.open('password')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Şifre değiştir</span></button></nav>
@@ -6248,7 +6248,16 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
   </section>
  </div>
 
- <style id="cc-profile-settings-menu-v2">
+ <style id="cc-profile-posts-v1">
+#ccxUserProfilePage #ccProfilePageTitle[hidden]{display:none!important}
+#ccxUserPostsPane .ccx-profile-feed-section{max-width:900px;margin:0 auto;padding:0;min-width:0}
+#ccxProfilePosts{display:grid;gap:14px;min-width:0}
+#ccxProfilePosts .ccx-post{margin:0;min-width:0}
+#ccxProfilePosts .ccx-post-body{overflow-wrap:anywhere}
+#ccxProfilePosts .ccx-profile-more{justify-self:center;min-height:38px;padding:8px 16px;border:1px solid #c6d9e7;background:#fff;color:#285b80;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+body.dark #ccxProfilePosts .ccx-profile-more{background:#142b3e;color:#c7dfef;border-color:#345167}
+@media(max-width:650px){#ccxUserProfilePage .ccx-li-body{padding:12px!important}#ccxProfilePosts{gap:10px}}
+</style><style id="cc-profile-settings-menu-v2">
 #ccxUserProfilePage{--p-ink:#223b4e;--p-muted:#64798a;--p-line:#d8e4ec;--p-bg:#fff;--p-soft:#f3f7fa;--p-blue:#285b80;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 #ccxUserProfilePage .cc-profile-toolbar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0;letter-spacing:normal;font-size:14px;font-weight:500}
 #ccxUserProfilePage .cc-profile-toolbar h2{font-size:20px;line-height:1.3;margin:0;font-weight:700;color:var(--p-ink)}
@@ -7344,21 +7353,22 @@ window.CCCommunity=(()=>{
   box.insertAdjacentHTML('beforeend',`<div id="ccxFeedEnd" class="ccx-feed-end">${feedHasMore?'<span class="ccx-feed-spinner">Daha fazla gönderi yükleniyor…</span>':'<span>Akışın sonuna geldin.</span>'}</div>`);
   queueMicrotask(observeFeedEnd)
  }
- function postHTML(p){
+ function postHTML(p,profile=false){
+  const prefix=profile?'ccxProfile':'ccx';
   let mine=String(p.user_id)===String(uid()),name=p.display_name||p.username||'Kullanıcı';
-  let question=isQuestionTopic(p.topic);return `<article class="ccx-card ccx-post ${question?'ccx-question-post':''} ${p.solved?'is-solved':''}" id="ccxPost${p.id}">
+  let question=isQuestionTopic(p.topic);return `<article class="ccx-card ccx-post ${question?'ccx-question-post':''} ${p.solved?'is-solved':''}" id="${prefix}Post${p.id}">
    ${question?'<div class="ccx-question-ribbon"><span>💬 SORU</span><b>'+topicIcon(p.topic)+' '+esc(p.topic)+'</b>'+(p.solved?'<strong class="ccx-solved-flag">✓ ÇÖZÜLDÜ</strong>':'<small>Yanıtlamak veya işi almak için GİM’i kullanabilirsin.</small>')+'</div>':''}
    <div class="ccx-post-head"><button class="ccx-post-avatar-btn" onclick="CCCommunity.openUser('${p.user_id}')" aria-label="${esc(name)} profilini aç">${avatar(p.avatar_url,name,p.username)}</button><button class="ccx-user-btn" onclick="CCCommunity.openUser('${p.user_id}')"><b>${esc(name)}</b><small>@${esc(p.username||'kullanici')} · ${esc(relativeTime(p.created_at))}</small></button></div>
    <div class="ccx-post-body">${formatBody(p.body)}</div>
    ${p.image_url?`<img class="ccx-post-media" src="${esc(p.image_url)}" loading="lazy" alt="Topluluk paylaşımı">`:''}
    <div class="ccx-post-actions">
-    <button id="ccxLike${p.id}" class="${p.liked_by_me?'liked':''}" onclick="CCCommunity.like(${p.id})">♥ <span>${Number(p.like_count||0)}</span></button>
-    <button onclick="CCCommunity.toggleComments(${p.id})">💬 <span id="ccxCommentCount${p.id}">${Number(p.comment_count||0)}</span> Yorum</button>
+    <button id="${prefix}Like${p.id}" class="${p.liked_by_me?'liked':''}" onclick="CCCommunity.like(${p.id})">♥ <span>${Number(p.like_count||0)}</span></button>
+    <button onclick="CCCommunity.toggleComments(${p.id})">💬 <span id="${prefix}CommentCount${p.id}">${Number(p.comment_count||0)}</span> Yorum</button>
     <span class="ccx-spacer"></span>
     ${mine?`<button onclick="CCCommunity.startEdit(${p.id})">Düzenle</button>`:''}
     ${p.can_delete?`<button class="ccx-danger" onclick="CCCommunity.deletePost(${p.id})">Sil</button>`:''}
    </div>
-   <div id="ccxComments${p.id}" class="ccx-comments"></div>
+   <div id="${prefix}Comments${p.id}" class="ccx-comments"></div>
   </article>`
  }
  let selectedTopic=null,askMode='community',askTopic='GTİP Sor',questionFiles=[],answerFiles=[];
@@ -7613,7 +7623,8 @@ window.CCCommunity=(()=>{
  function removePostImage(){postFile=null;$('ccxPostImage').value='';if(postPreviewUrl)URL.revokeObjectURL(postPreviewUrl);postPreviewUrl='';$('ccxPostPreview').classList.remove('show');$('ccxPostPreviewImg').removeAttribute('src')}
  function cancelEdit(){editingId=null;$('ccxComposer').classList.remove('editing');$('ccxPublishBtn').textContent='Paylaş';$('ccxPostText').value='';removePostImage()}
  function startEdit(id){
-  let p=feedRows.find(x=>Number(x.id)===Number(id));if(!p)return;
+  let p=visiblePostRow(id);if(!p)return;
+  if(!$('ccxUserProfilePage')?.hidden){if(!feedRows.some(x=>Number(x.id)===Number(id)))feedRows.push(p);closePublicProfile();$('ccxSocialLayout').hidden=false;$('ccxCardLibraryPanel').hidden=true;$('ccxHubPanel').hidden=true}
   editingId=Number(id);$('ccxComposer').classList.add('editing');$('ccxPublishBtn').textContent='Güncelle';$('ccxPostText').value=p.body||'';removePostImage();$('ccxPostText').focus();$('ccxComposer').scrollIntoView({behavior:'smooth',block:'center'})
  }
  async function publish(){
@@ -7639,22 +7650,22 @@ window.CCCommunity=(()=>{
  async function like(id){
   if(!profileComplete){try{await loadMe()}catch{}if(!profileComplete){await openProfile();return}}
   let {data,error}=await sb.rpc('cc_community_toggle_like',{p_post_id:id});if(error){rpcError(error);return}
-  let r=Array.isArray(data)?data[0]:data,b=$('ccxLike'+id);if(b&&r){b.classList.toggle('liked',!!r.liked);let n=b.querySelector('span');if(n)n.textContent=Number(r.like_count||0);if(b.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{transform:'scale(1)'},{transform:'scale(1.11)'},{transform:'scale(1)'}],{duration:210,easing:'ease-out'});let row=feedRows.find(x=>Number(x.id)===Number(id));if(row){row.liked_by_me=!!r.liked;row.like_count=Number(r.like_count||0)}}
+  let r=Array.isArray(data)?data[0]:data,b=visiblePostElement('Like',id);if(r){for(const el of [$('ccxLike'+id),$('ccxProfileLike'+id)])if(el){el.classList.toggle('liked',!!r.liked);let n=el.querySelector('span');if(n)n.textContent=Number(r.like_count||0)}if(b?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{transform:'scale(1)'},{transform:'scale(1.11)'},{transform:'scale(1)'}],{duration:210,easing:'ease-out'});for(const row of postRowsFor(id)){row.liked_by_me=!!r.liked;row.like_count=Number(r.like_count||0)}}
  }
  async function toggleComments(id){
-  let panel=$('ccxComments'+id);if(!panel)return;
+  let panel=visiblePostElement('Comments',id);if(!panel)return;
   if(panel.classList.contains('open')){panel.classList.remove('open');return}
   panel.classList.add('open');panel.innerHTML='<div class="ccx-loading" style="padding:18px">Yorumlar yükleniyor…</div>';await loadComments(id)
  }
  async function loadComments(id){
-  let {data,error}=await sb.rpc('cc_community_comments_v2',{p_post_id:id});let panel=$('ccxComments'+id);if(!panel)return;
+  let {data,error}=await sb.rpc('cc_community_comments_v2',{p_post_id:id});let panel=visiblePostElement('Comments',id);if(!panel)return;
   if(error){panel.innerHTML='<div class="ccx-empty" style="padding:18px">Yorumlar yüklenemedi.</div>';return}
-  let rows=await Promise.all((data||[]).map(async c=>({...c,avatar_url:await sign(c.avatar_path)}))),post=feedRows.find(x=>Number(x.id)===Number(id)),canSolve=String(post?.user_id)===String(uid())&&isQuestionTopic(post?.topic);
+  let rows=await Promise.all((data||[]).map(async c=>({...c,avatar_url:await sign(c.avatar_path)}))),post=visiblePostRow(id),canSolve=String(post?.user_id)===String(uid())&&isQuestionTopic(post?.topic);
   panel.innerHTML=(rows.length?rows.map(c=>`<div class="ccx-comment ${Number(post?.accepted_comment_id)===Number(c.id)?'ccq-solution-comment':''}">
    <button class="ccx-comment-profile" onclick="CCCommunity.openUser('${c.user_id}')" aria-label="${esc(c.display_name||c.username||'Kullanıcı')} profilini aç">${avatar(c.avatar_url,c.display_name,c.username,'ccx-avatar')}</button>
    <div class="ccx-comment-bubble"><button class="ccx-comment-author" onclick="CCCommunity.openUser('${c.user_id}')">${esc(c.display_name||c.username||'Kullanıcı')}</button>${formatBody(c.body)}<div class="ccx-comment-meta"><button class="ccx-comment-heart ${c.hearted_by_me?'active':''}" onclick="CCCommunity.heartComment(${id},${c.id})">♥ ${Number(c.heart_count||0)?Number(c.heart_count||0):''}</button>${Number(post?.accepted_comment_id)===Number(c.id)?'<span class="ccq-solution-badge">✓ Çözüm</span>':(canSolve&&!post?.accepted_comment_id?`<button class="ccq-solution-btn" onclick="CCCommunity.acceptSolution(${id},${c.id})">✓ Çözüm olarak işaretle</button>`:'')}</div></div>
    ${c.can_delete?`<button class="ccx-comment-del" onclick="CCCommunity.deleteComment(${id},${c.id})">Sil</button>`:'<span></span>'}
-  </div>`).join(''):'<div class="ccx-side-note">Henüz yorum yok.</div>')+`<div class="ccx-comment-form"><div class="ccx-comment-input-wrap"><input id="ccxCommentInput${id}" maxlength="1000" placeholder="Yorum yaz… @kullanici ile etiketle" oninput="CCCommunity.mentionInput(this)"><div class="ccx-mention-box"></div></div><button onclick="CCCommunity.addComment(${id})">Gönder</button></div>`
+  </div>`).join(''):'<div class="ccx-side-note">Henüz yorum yok.</div>')+`<div class="ccx-comment-form"><div class="ccx-comment-input-wrap"><input id="${panel.id.startsWith('ccxProfile')?'ccxProfile':'ccx'}CommentInput${id}" maxlength="1000" placeholder="Yorum yaz… @kullanici ile etiketle" oninput="CCCommunity.mentionInput(this)"><div class="ccx-mention-box"></div></div><button onclick="CCCommunity.addComment(${id})">Gönder</button></div>`
  }
  async function heartComment(postId,commentId){
   if(!profileComplete){try{await loadMe()}catch{}if(!profileComplete){await openProfile();return}}
@@ -7663,19 +7674,19 @@ window.CCCommunity=(()=>{
  }
  async function addComment(id){
   if(!profileComplete){try{await loadMe()}catch{}if(!profileComplete){await openProfile();return}}
-  let input=$('ccxCommentInput'+id),text=input?.value.trim();if(!text)return;
+  let input=visiblePostElement('CommentInput',id),text=input?.value.trim();if(!text)return;
   let {error}=await sb.rpc('cc_community_add_comment',{p_post_id:id,p_body:text});if(error){rpcError(error);return}
-  let c=$('ccxCommentCount'+id);if(c)c.textContent=Number(c.textContent||0)+1;let row=feedRows.find(x=>Number(x.id)===Number(id));if(row)row.comment_count=Number(row.comment_count||0)+1;await loadComments(id)
+  for(const c of [$('ccxCommentCount'+id),$('ccxProfileCommentCount'+id)])if(c)c.textContent=Number(c.textContent||0)+1;for(const row of postRowsFor(id))row.comment_count=Number(row.comment_count||0)+1;await loadComments(id)
  }
  async function deleteComment(postId,id){
   if(!confirm('Bu yorum silinsin mi?'))return;let {error}=await sb.rpc('cc_community_delete_comment',{p_comment_id:id});if(error){rpcError(error);return}
-  let c=$('ccxCommentCount'+postId);if(c)c.textContent=Math.max(0,Number(c.textContent||0)-1);let row=feedRows.find(x=>Number(x.id)===Number(postId));if(row)row.comment_count=Math.max(0,Number(row.comment_count||0)-1);await loadComments(postId)
+  for(const c of [$('ccxCommentCount'+postId),$('ccxProfileCommentCount'+postId)])if(c)c.textContent=Math.max(0,Number(c.textContent||0)-1);for(const row of postRowsFor(postId))row.comment_count=Math.max(0,Number(row.comment_count||0)-1);await loadComments(postId)
  }
  async function deletePost(id){
   if(!confirm('Bu paylaşım silinsin mi?'))return;
   let {data,error}=await sb.rpc('cc_community_delete_post',{p_post_id:id});if(error){rpcError(error);return}
   if(data)try{await sb.storage.from('community-media').remove([data])}catch{}
-  let removed=feedRows.find(x=>Number(x.id)===Number(id));feedRows=feedRows.filter(x=>Number(x.id)!==Number(id));if(String(removed?.user_id||'')===String(uid()))stats.posts=Math.max(0,Number(stats.posts||0)-1);renderFeed();renderMy();toast('Paylaşım silindi.','ok');loadMe().catch(()=>{})
+  let removed=visiblePostRow(id);profilePostRows=profilePostRows.filter(x=>Number(x.id)!==Number(id));$('ccxProfilePost'+id)?.remove();feedRows=feedRows.filter(x=>Number(x.id)!==Number(id));if(String(removed?.user_id||'')===String(uid()))stats.posts=Math.max(0,Number(stats.posts||0)-1);renderFeed();renderMy();toast('Paylaşım silindi.','ok');loadMe().catch(()=>{})
  }
 
  function closeMentionBoxes(){document.querySelectorAll('.ccx-mention-box.open').forEach(x=>{x.classList.remove('open');x.innerHTML=''})}
@@ -7777,7 +7788,7 @@ window.CCCommunity=(()=>{
     <button data-user-tab="library" onclick="CCCommunity.selectUserTab('library')">Kart Kütüphanesi</button>
    </nav>
    <div class="ccx-li-body ccx-user-body">
-    <div id="ccxUserPostsPane" class="ccx-user-pane"><section class="ccx-li-section"><div class="ccx-li-section-head"><div><small>AKTİVİTE</small><h4>Gönderiler</h4></div></div><div id="ccxProfilePosts"><div class="ccx-loading" style="padding:24px">Gönderiler yükleniyor…</div></div></section></div>
+    <div id="ccxUserPostsPane" class="ccx-user-pane"><section class="ccx-profile-feed-section"><div id="ccxProfilePosts"><div class="ccx-loading" style="padding:24px">Gönderiler yükleniyor…</div></div></section></div>
     <div id="ccxUserCardsPane" class="ccx-user-pane" data-mode="library" hidden><section class="ccx-li-section"><div id="ccxPublicCardsArea" class="cckl-profile-cards"><div class="ccx-loading" style="padding:20px">Kartlar yükleniyor…</div></div></section></div>
    </div>`;
   selectUserTab('posts');
@@ -7785,13 +7796,13 @@ window.CCCommunity=(()=>{
   window.CC_MEMBERSHIP?.renderPublicBadge?.(String(target));
   await Promise.all([loadProfilePosts(target,true),window.CCCards?.renderUserCards?.(target)])
  }
- function profilePostHTML(p){
-  return `<article class="ccx-profile-post">
-   <div class="ccx-profile-post-meta"><span>${p.topic?esc(p.topic)+' · ':''}${esc(relativeTime(p.created_at))}</span><span>♥ ${Number(p.like_count||0)} · 💬 ${Number(p.comment_count||0)}</span></div>
-   <div class="ccx-profile-post-body">${formatBody(p.body)}</div>
-   ${p.image_url?`<img class="ccx-profile-post-media" src="${esc(p.image_url)}" loading="lazy" alt="Gönderi görseli">`:''}
-  </article>`
+ function profilePostHTML(p){return postHTML(p,true)}
+ function visiblePostElement(part,id){
+  const inProfile=!$('ccxUserProfilePage')?.hidden&&!$('ccxUserProfilePage')?.classList.contains('cc-settings-active');
+  return (inProfile?$('ccxProfile'+part+id):null)||$('ccx'+part+id);
  }
+ function postRowsFor(id){return [...feedRows,...profilePostRows].filter(x=>Number(x.id)===Number(id))}
+ function visiblePostRow(id){return (! $('ccxUserProfilePage')?.hidden?profilePostRows.find(x=>Number(x.id)===Number(id)):null)||feedRows.find(x=>Number(x.id)===Number(id))}
  async function loadProfilePosts(target=lastPublicUser,reset=false){
   if(!target||profilePostLoading||(!reset&&!profilePostHasMore))return;
   profilePostLoading=true;let box=$('ccxProfilePosts');if(!box){profilePostLoading=false;return}
@@ -7800,6 +7811,7 @@ window.CCCommunity=(()=>{
   if(String(lastPublicUser)!==String(target)||box!==$('ccxProfilePosts')){profilePostLoading=false;return}
   if(error){box.innerHTML='<div class="ccx-side-note">Gönderiler yüklenemedi.</div>';profilePostLoading=false;return}
   let source=data||[],page=source;try{page=await hydrate(source)}catch{}
+  if(String(lastPublicUser)!==String(target)||box!==$('ccxProfilePosts')){profilePostLoading=false;return}
   profilePostRows.push(...page);if(source.length)profilePostCursor=Number(source[source.length-1].id);profilePostHasMore=source.length===6;
   box.innerHTML=profilePostRows.length?profilePostRows.map(profilePostHTML).join(''):'<div class="ccx-side-note">Bu kullanıcının henüz gönderisi yok.</div>';
   if(profilePostHasMore)box.insertAdjacentHTML('beforeend',`<button class="ccx-profile-more" onclick="CCCommunity.loadProfilePosts('${target}',false)">Daha fazla gönderi göster</button>`);
@@ -10913,7 +10925,7 @@ window.CC_ACCOUNT_UI={
  if(panel){panel.hidden=true;panel.querySelectorAll('input[type=password]').forEach(x=>x.value='')}
  if(menu)menu.open=false;
  const title=document.getElementById('ccProfilePageTitle'),back=document.getElementById('ccProfileBackLabel');
- if(title)title.textContent='Profil';if(back)back.textContent='Geri dön';
+ if(title)title.hidden=true;if(back)back.textContent='Geri dön';
  },
  open:async function(section='general'){
  try{
@@ -10929,7 +10941,7 @@ window.CC_ACCOUNT_UI={
  panel.querySelectorAll('input[type=password]').forEach(x=>x.value='');
  document.getElementById('ccSettingsTitle').textContent=meta.title;
  document.getElementById('ccSettingsDescription').textContent=meta.description;
- document.getElementById('ccProfilePageTitle').textContent='Ayarlar';
+ document.getElementById('ccProfilePageTitle').hidden=false;
  document.getElementById('ccProfileBackLabel').textContent='Profilime dön';
  page.classList.add('cc-settings-active');panel.hidden=false;page.scrollTop=0;
  document.getElementById('ccSettingsTitle').focus({preventScroll:true});
@@ -11520,7 +11532,7 @@ body.dark .cc-gim-info-muted{color:#aabfcf!important}body.dark .cc-gim-info-mess
 #ccxJobsPanel .ccfm-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
 #ccxJobsPanel .ccfm-command{grid-template-columns:minmax(0,1fr)!important}
 @media(max-width:680px){#ccxJobsPanel .ccfm-tabs,#ccxJobsPanel .ccfm-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style><script src="gim-ui.js?v=20261129-profile-e2d16e7"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
+</style><script src="gim-ui.js?v=20261129-profile-posts-4d4c2d9"></script><script src="tarife-atlasi.js?v=20261121-izahname"></script><style id="cc-fcm-unified-v1">
 /* Customs Community · Fazıl Çalışma Merkezi birleşik masaüstü/mobil düzen · 20.11.2026 */
 #view-home .cc-fcm{padding:20px 22px 17px!important;box-sizing:border-box;min-width:0;overflow:hidden}
 #view-home .cc-fcm *{box-sizing:border-box}
