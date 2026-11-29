@@ -642,7 +642,7 @@ async function showDelivery(jobId,row){
   if(!host){
     host=document.createElement('section');
     host.id='ccGimDelivery';host.hidden=true;
-    const anchor=document.querySelector('#ccjobsDetailModal .ccfm-detail-trust');
+    const anchor=document.querySelector('#ccjobsDetailModal .ccfm-detail-actions');
     if(anchor)anchor.insertAdjacentElement('beforebegin',host);
   }
   if(!host)return;
