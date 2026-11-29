@@ -809,6 +809,28 @@ function paintGimStatus(el,state){
 function paintGimCards(){
   for(const el of document.querySelectorAll('#ccjobsList .ccjobs-status,#ccxFeed .cc-gim-state,#ccfmDetailStatus'))paintGimStatus(el);
 }
+let communityCardTimer,communityCardSerial=0;
+function scheduleCommunityCards(){clearTimeout(communityCardTimer);communityCardTimer=setTimeout(()=>refreshCommunityCards().catch(()=>{}),70)}
+async function refreshCommunityCards(){
+  const cards=[...document.querySelectorAll('#ccjobsList .ccjobs-card')].map(card=>({card,id:Number(card.querySelector('[data-gim-job]')?.dataset.gimJob)})).filter(x=>Number.isSafeInteger(x.id)&&x.id>0);
+  if(!cards.length||!uid())return;
+  const seq=++communityCardSerial,c=await client();if(!c)return;
+  const {data,error}=await c.rpc('cc_gim_community_card_state',{p_ids:[...new Set(cards.map(x=>x.id))]});if(error||seq!==communityCardSerial)return;
+  const rows=new Map((data||[]).map(x=>[Number(x.job_id),x]));
+  for(const {card,id} of cards){
+    if(!card.isConnected)continue;const row=rows.get(id);if(!row)continue;
+    const label=card.querySelector('.ccjobs-status'),token=card.querySelector('.ccjobs-token'),caption=card.querySelector('.ccfm-job-side small'),desc=card.querySelector('.ccfm-claimed');
+    if(row.own_answer){
+      if(!row.closed){if(label){label.textContent='Yanıt Seçimi Bekleniyor';label.dataset.gimState='pending'}if(caption)caption.textContent='GÜVENCEDEKİ TOKEN';if(token)token.textContent=token.textContent.replace(/^\+/,'');if(desc)desc.textContent='Yanıtınız teslim edildi. İş verenin seçimi bekleniyor.'}
+      else if(row.chosen){if(label){label.textContent='Seçilen Yanıt';label.dataset.gimState='approved'}if(caption)caption.textContent='KAZANÇ';if(desc)desc.textContent='Yanıtınız seçildi. Token aktarıldı.'}
+      else if(!/uyuşmazlık|onayda|onay bekliyor/i.test(label?.textContent||'')){if(label){label.textContent='Seçilmedi';label.dataset.gimState='refunded'}if(caption)caption.textContent='KAZANÇ';if(token)token.textContent='0 Token';if(desc)desc.textContent='İş sonuçlandı. Bu yanıt için token aktarılmadı.'}
+    }else if(row.is_owner&&!row.closed&&row.answer_count>0){
+      if(label){label.textContent='Yanıt Seçimi Bekleniyor';label.dataset.gimState='pending'}
+      if(desc)desc.textContent=row.answer_count+' yanıt teslim edildi.';
+      if(caption)caption.textContent='GÜVENCEDEKİ TOKEN';
+    }
+  }
+}
 async function refreshGimWallet(){
   const c=await client();if(!c||!uid())return;
   const {data,error}=await c.rpc('cc_gim_wallet');if(error)return;
@@ -1022,6 +1044,7 @@ function wrapCommunity(){
     };
   }
 
+  if(typeof c.loadJobs==='function'){const base=c.loadJobs;c.loadJobs=async function(){const r=await base.apply(this,arguments);scheduleCommunityCards();return r}}
   if(typeof c.refreshTokenBalance==='function'){const base=c.refreshTokenBalance;c.refreshTokenBalance=async function(){const r=await base.apply(this,arguments);await refreshGimWallet();return r}}
   for(const name of ['openUser','openMe'])if(typeof c[name]==='function'){const base=c[name];c[name]=async function(id){activeProfile=name==='openMe'?uid():id;const target=activeProfile;$('ccGimProfilePerformance')?.remove();const r=await base.apply(this,arguments);if(target)await showGimPerformance(target);return r}}
   c.openGimJob=goToJob;
@@ -1040,6 +1063,7 @@ function observe(){
       if(review)for(const b of review.querySelectorAll('button')){
         if(b.textContent.trim()==='Uyuşmazlık Aç')b.textContent='Yöneticiye İlet';
       }
+      if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('#ccjobsList .ccjobs-card')||n.querySelector?.('#ccjobsList .ccjobs-card')))))scheduleCommunityCards();
       const selector='#ccxFeed article.ccx-post[id^="ccxPost"]';
       if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))scheduleDecorate();
     }
