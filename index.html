@@ -6233,11 +6233,44 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
   </section>
 
   <section id="ccxUserProfilePage" class="ccx-user-page" hidden aria-label="Üye profili">
-   <div class="ccx-user-page-bar"><button class="ccx-lite" onclick="CCCommunity.closePublicProfile()">← Geri dön</button><span>TOPLULUK / ÜYE PROFİLİ</span></div>
+   <div class="ccx-user-page-bar"><button class="ccx-lite" onclick="CCCommunity.closePublicProfile()">← Geri dön</button><span>TOPLULUK / ÜYE PROFİLİ</span>
+<details id="ccProfileSettingsMenu" class="cc-profile-settings-menu" hidden><summary aria-label="Profil ayarları" title="Ayarlar">⋯</summary><div class="cc-profile-settings-dropdown"><strong>Ayarlar</strong><button type="button" onclick="CC_ACCOUNT_UI.open('general')">Hesap Ayarları</button><button type="button" onclick="CC_ACCOUNT_UI.open('membership')">Üyelik ve Ödemeler</button><button type="button" onclick="CC_ACCOUNT_UI.open('payments')">Ödemelerim</button><button type="button" onclick="CC_ACCOUNT_UI.open('invoices')">Faturalarım</button><button type="button" onclick="CC_ACCOUNT_UI.open('password')">Şifre Değiştir</button></div></details></div>
+<section id="ccProfileAccountPanel" class="cc-profile-account-panel" hidden aria-label="Hesap ayarları"><div class="cc-profile-account-heading"><h3>Ayarlar ve Hesabım</h3><button type="button" class="ccx-lite" onclick="CC_ACCOUNT_UI.closeSettings()">Kapat ×</button></div>   <div class="cc93-profile-shortcut" id="ccProfileMembershipSettings"><div><span aria-hidden="true">◇</span><b>Üyelik ve Ödemeler</b></div><button type="button" onclick="CC_MEMBERSHIP.showPlans()">Planlarımı Gör →</button></div>
+   <details class="ccx-password cc-safe-section" id="ccSafeGeneral"><summary>Hesap Ayarları</summary><div class="cc-safe-content"><p>Profil bilgilerini Profilimi Düzenle bölümünden güncelleyebilirsin. Hesap güvenliği için Şifre Değiştir bölümünü kullan.</p></div></details>
+   <details class="ccx-password cc-safe-section" id="ccSafePayments"><summary>Ödemelerim</summary><div class="cc-safe-content"><b>Henüz ödeme kaydı yok.</b><p>Ödeme altyapısı henüz aktif değil. İşlem geçmişi bağlantı kurulduğunda burada gösterilecek.</p><button type="button" onclick="CC_MEMBERSHIP.showPlans()">Üyelik paketlerini incele</button></div></details>
+   <details class="ccx-password cc-safe-section" id="ccSafeInvoices"><summary>Faturalarım</summary><div class="cc-safe-content"><b>Henüz fatura bulunmuyor.</b><p>Faturalandırma sistemi aktif olduğunda gerçek faturalar ve indirilebilir belgeler bu alanda listelenecek.</p></div></details>
+   <details class="ccx-password" id="ccSafePassword">
+    <summary>Şifre değiştir</summary>
+    <div class="ccx-fields">
+     <div class="ccx-field"><label>Yeni şifre</label><input id="ccxPass1" type="password" minlength="8" maxlength="128"></div>
+     <div class="ccx-field"><label>Yeni şifre tekrar</label><input id="ccxPass2" type="password" minlength="8" maxlength="128"></div>
+    </div>
+    <button class="ccx-primary" onclick="CCCommunity.changePassword()">Şifreyi Değiştir</button>
+   </details></section>
    <div id="ccxPublicProfile" class="ccx-public-content"><div class="ccx-loading">Profil yükleniyor…</div></div>
   </section>
  </div>
 
+ <style id="cc-profile-settings-menu-v1">
+#ccProfileSettingsMenu[hidden],#ccProfileAccountPanel[hidden],#ccProfileAccountPanel [hidden]{display:none!important}
+#ccProfileSettingsMenu{margin-left:auto;position:relative;z-index:25;letter-spacing:normal}
+#ccProfileSettingsMenu>summary{display:flex;align-items:center;justify-content:center;list-style:none;width:42px;height:36px;font-size:27px;line-height:1;cursor:pointer;background:#fff;border:1px solid #d5e2ed;border-radius:9px;color:#315b79}
+#ccProfileSettingsMenu>summary::-webkit-details-marker{display:none}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown{position:absolute;right:0;top:calc(100% + 6px);width:min(230px,80vw);padding:7px;border:1px solid #d9e5ed;background:white;border-radius:10px;box-shadow:0 8px 28px rgba(20,43,57,.15)}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown strong{display:block;padding:8px 10px;font-size:12px;color:#6e8293}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown button{display:block;width:100%;border:0;background:transparent;text-align:left;font-size:14px;font-weight:650;padding:10px;border-radius:6px;color:#294b63}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown button:hover{background:#edf4f8}
+#ccProfileAccountPanel{margin-bottom:14px;padding:16px 20px;background:#fff;border:1px solid #dbe6ec;border-radius:12px;color:#243a4b}
+.cc-profile-account-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cc-profile-account-heading h3{font-size:17px;margin:0}
+#ccProfileAccountPanel details{margin:0;border-top:1px solid #e2eaf0;padding:12px 0 0}
+#ccProfileAccountPanel summary{font-size:15px;font-weight:700;color:#315b79}
+#ccProfileAccountPanel .cc93-profile-shortcut{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #dbe6ec;border-radius:9px;padding:12px;background:#f5f8fa}
+#ccProfileAccountPanel .cc93-profile-shortcut button{border:1px solid #c7d9e6;border-radius:8px;padding:9px 13px;background:white;color:#315b79;font-weight:700;font-size:14px}
+#ccProfileAccountPanel .ccx-fields{max-width:480px}
+body.dark #ccProfileAccountPanel,body.dark #ccProfileSettingsMenu .cc-profile-settings-dropdown,body.dark #ccProfileSettingsMenu>summary{background:#152c40;border-color:#36556a;color:#d6e7f3}
+body.dark #ccProfileSettingsMenu .cc-profile-settings-dropdown button,body.dark #ccProfileAccountPanel summary{color:#c7dfef}
+</style>
  <div id="ccxProfileBackdrop" class="ccx-drawer-backdrop" onclick="if(event.target===this)CCCommunity.closeProfile()">
   <aside class="ccx-drawer" role="dialog" aria-modal="true" aria-label="Profilim">
    <div class="ccx-drawer-head"><div><small style="font-size:8px;color:#7690a1;font-weight:900">HESABIM</small><h3>Profilim</h3></div><button class="ccx-icon-btn" onclick="CCCommunity.closeProfile()">×</button></div>
@@ -6252,18 +6285,7 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
    </div>
    <div id="ccxProfileStatsLine" class="ccx-profile-note"></div>
    <button id="ccxProfileSave" class="ccx-primary ccx-profile-save" onclick="CCCommunity.saveProfile()">Profili Kaydet</button>
-   <div class="cc93-profile-shortcut"><div><span aria-hidden="true">◇</span><b>Üyelik ve Ödemeler</b></div><button type="button" onclick="CCCommunity.closeProfile();CC_MEMBERSHIP.showPlans()">Planlarımı Gör →</button></div>
-   <details class="ccx-password cc-safe-section" id="ccSafeGeneral"><summary>Hesap Ayarları</summary><div class="cc-safe-content"><p>Profil bilgilerini yukarıdaki alanlardan güncelleyebilirsin. Şifreni değiştirmek için aşağıdaki Şifre değiştir bölümünü kullan.</p></div></details>
-   <details class="ccx-password cc-safe-section" id="ccSafePayments"><summary>Ödemelerim</summary><div class="cc-safe-content"><b>Henüz ödeme kaydı yok.</b><p>Ödeme altyapısı henüz aktif değil. İşlem geçmişi bağlantı kurulduğunda burada gösterilecek.</p><button type="button" onclick="CCCommunity.closeProfile();CC_MEMBERSHIP.showPlans()">Üyelik paketlerini incele</button></div></details>
-   <details class="ccx-password cc-safe-section" id="ccSafeInvoices"><summary>Faturalarım</summary><div class="cc-safe-content"><b>Henüz fatura bulunmuyor.</b><p>Faturalandırma sistemi aktif olduğunda gerçek faturalar ve indirilebilir belgeler bu alanda listelenecek.</p></div></details>
-   <details class="ccx-password" id="ccSafePassword">
-    <summary>Şifre değiştir</summary>
-    <div class="ccx-fields">
-     <div class="ccx-field"><label>Yeni şifre</label><input id="ccxPass1" type="password" minlength="8" maxlength="128"></div>
-     <div class="ccx-field"><label>Yeni şifre tekrar</label><input id="ccxPass2" type="password" minlength="8" maxlength="128"></div>
-    </div>
-    <button class="ccx-primary" onclick="CCCommunity.changePassword()">Şifreyi Değiştir</button>
-   </details>
+
   </aside>
  </div>
 
@@ -7710,6 +7732,7 @@ window.CCCommunity=(()=>{
  async function openUser(target){
   if(!await ensure()||!target)return;
   if(document.querySelector('.ccx-inline-profile-editor'))closeProfile();
+  window.CC_ACCOUNT_UI?.closeSettings?.();if($('ccProfileSettingsMenu'))$('ccProfileSettingsMenu').hidden=true;
   closeConnections();
   let page=$('ccxUserProfilePage');if(!page)return;
   if(page.hidden)profileReturnView=!$('ccxHubPanel')?.hidden?'hub':!$('ccxCardLibraryPanel')?.hidden?'cards':'social';
@@ -7721,6 +7744,7 @@ window.CCCommunity=(()=>{
   if(String(lastPublicUser)!==String(target))return;
   if(error){$('ccxPublicProfile').innerHTML='<div class="ccx-empty">Profil açılamadı. Lütfen tekrar dene.</div>';return}
   let p=Array.isArray(data)?data[0]:data;if(!p){$('ccxPublicProfile').innerHTML='<div class="ccx-empty">Kullanıcı bulunamadı.</div>';return}
+  if($('ccProfileSettingsMenu'))$('ccProfileSettingsMenu').hidden=String(target)!==String(uid());
   try{let ir=await sb.rpc('cc_public_identity',{p_target:target}),ii=Array.isArray(ir.data)?ir.data[0]:ir.data;if(!ir.error&&ii)Object.assign(p,ii)}catch{}
   let url=await sign(p.avatar_path);if(String(lastPublicUser)!==String(target))return;
   $('ccxPublicProfile').innerHTML=`<div class="ccx-li-cover"><span>CC</span></div>
@@ -7764,6 +7788,7 @@ window.CCCommunity=(()=>{
   profilePostLoading=false
  }
  function closePublicProfile(){
+  window.CC_ACCOUNT_UI?.closeSettings?.();if($('ccProfileSettingsMenu'))$('ccProfileSettingsMenu').hidden=true;
   if(document.querySelector('.ccx-inline-profile-editor'))closeProfile();
   if($('ccxUserProfilePage')?.hidden)return;
   lastPublicUser=null;profilePostRows=[];profilePostCursor=null;profilePostLoading=false;
@@ -7804,6 +7829,7 @@ window.CCCommunity=(()=>{
 
  async function openProfile(){
   if(!await ensure()||!uid())return;
+  window.CC_ACCOUNT_UI?.closeSettings?.();
   if($('ccxUserProfilePage')?.hidden||String(lastPublicUser)!==String(uid())||!$('ccxPublicProfile')?.querySelector('.ccx-li-head')){
    await window.CCCommunity.openUser(uid());
   }
@@ -10858,12 +10884,24 @@ window.CC_ACCOUNT_UI={
   try{window.CCCommunity?.setFeed?.('all')}catch(e){}
   const area=document.getElementById('ccxSocialLayout');if(area)area.scrollTop=0;
  },
+ closeSettings:function(){
+ const panel=document.getElementById('ccProfileAccountPanel'),menu=document.getElementById('ccProfileSettingsMenu');
+ if(panel){panel.hidden=true;panel.querySelectorAll('details').forEach(x=>x.open=false);panel.querySelectorAll('input[type=password]').forEach(x=>x.value='')}
+ if(menu)menu.open=false;
+ },
  open:async function(section='general'){
-  try{await window.CCCommunity?.openProfile?.();
-   const ids={general:'ccSafeGeneral',payments:'ccSafePayments',invoices:'ccSafeInvoices',password:'ccSafePassword'};
-   const el=document.getElementById(ids[section]||ids.general);
-   if(el){el.open=true;el.scrollIntoView({block:'nearest',behavior:'auto'})}
-  }catch(e){console.warn('Profil ayarları:',e)}
+ try{
+ const c=window.CCCommunity,page=document.getElementById('ccxUserProfilePage'),menu=document.getElementById('ccProfileSettingsMenu');
+ if(!page||page.hidden||!menu||menu.hidden)await c?.openMe?.();
+ if(page?.hidden||menu?.hidden)return;
+ c?.closeProfile?.();menu.open=false;
+ const panel=document.getElementById('ccProfileAccountPanel');if(!panel)return;
+ const ids={general:'ccSafeGeneral',membership:'ccProfileMembershipSettings',payments:'ccSafePayments',invoices:'ccSafeInvoices',password:'ccSafePassword'},id=ids[section]||ids.general;
+ panel.hidden=false;panel.querySelectorAll('details').forEach(x=>x.open=x.id===id);
+ panel.querySelectorAll('input[type=password]').forEach(x=>x.value='');
+ panel.querySelectorAll(':scope > details,:scope > .cc93-profile-shortcut').forEach(x=>x.hidden=x.id!==id);
+ panel.scrollIntoView({block:'start',behavior:'smooth'});
+ }catch(e){console.warn('Profil ayarları:',e)}
  }
 };
 </script><style id="cc-top-controls-webinar-fixes-v10394">
