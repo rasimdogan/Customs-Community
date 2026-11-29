@@ -102,6 +102,7 @@ function installStyles(){
   #ccxPublicProfile .cc-profile-integrated{margin:0 24px 16px;padding:0;border:0;background:none}
   #ccxPublicProfile .cc-profile-headline{font-size:15px;font-weight:650;line-height:1.4}
   #ccxPublicProfile .cc-profile-headline:empty,#ccxPublicProfile .cc-profile-specialties:empty{display:none}
+  #ccxPublicProfile .cc-profile-inline-edit{display:block;margin-top:8px;font-size:13px!important}
   #ccxPublicProfile .cc-profile-cover-help{font-size:13px;color:#5e7283}
   @media(max-width:650px){#ccxPublicProfile .cc-profile-integrated{margin:0 12px 12px}#ccxPublicProfile .cc-profile-cover-edit{font-size:11px!important}}
   /* Job details: keep long content inside the viewport, independent of page scroll. */
@@ -964,7 +965,7 @@ async function showGimPerformance(id){
   if(own){const walletBox=document.createElement('div');walletBox.id='ccProfileWallet';walletBox.className='cc-profile-wallet';
     for(const [label,value] of [['Kullanılabilir Token',balance?.available],['Güvencedeki Token',balance?.secured]]){const cell=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=value==null?'—':String(value);cell.append(l,v);walletBox.append(cell)}
     const privateText=document.createElement('small');privateText.textContent='Yalnızca sen görebilirsin.';walletBox.append(privateText);body.append(walletBox);
-    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit cc-profile-added';edit.type='button';edit.textContent='Profili Özelleştir';cover.append(edit);
+    const edit=document.createElement('button');edit.className='cc-gim-secondary cc-profile-cover-edit cc-profile-added';edit.type='button';edit.textContent='Profili Özelleştir';edit.classList.remove('cc-profile-cover-edit');edit.classList.add('cc-profile-inline-edit');(head.querySelector('.ccx-li-action')||head).append(edit);
     const form=document.createElement('div');form.className='cc-profile-custom-form';form.hidden=true;body.append(form);
     let previewUrl=null;
     const endPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}displayCover(savedUrl)};
