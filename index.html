@@ -6233,43 +6233,61 @@ body.dark #ccxOverlay .ccx-header-inner .ccx-brand-title{color:#e5f2f8!important
   </section>
 
   <section id="ccxUserProfilePage" class="ccx-user-page" hidden aria-label="Üye profili">
-   <div class="ccx-user-page-bar"><button class="ccx-lite" onclick="CCCommunity.closePublicProfile()">← Geri dön</button><span>TOPLULUK / ÜYE PROFİLİ</span>
-<details id="ccProfileSettingsMenu" class="cc-profile-settings-menu" hidden><summary aria-label="Profil ayarları" title="Ayarlar">⋯</summary><div class="cc-profile-settings-dropdown"><strong>Ayarlar</strong><button type="button" onclick="CC_ACCOUNT_UI.open('general')">Hesap Ayarları</button><button type="button" onclick="CC_ACCOUNT_UI.open('membership')">Üyelik ve Ödemeler</button><button type="button" onclick="CC_ACCOUNT_UI.open('payments')">Ödemelerim</button><button type="button" onclick="CC_ACCOUNT_UI.open('invoices')">Faturalarım</button><button type="button" onclick="CC_ACCOUNT_UI.open('password')">Şifre Değiştir</button></div></details></div>
-<section id="ccProfileAccountPanel" class="cc-profile-account-panel" hidden aria-label="Hesap ayarları"><div class="cc-profile-account-heading"><h3>Ayarlar ve Hesabım</h3><button type="button" class="ccx-lite" onclick="CC_ACCOUNT_UI.closeSettings()">Kapat ×</button></div>   <div class="cc93-profile-shortcut" id="ccProfileMembershipSettings"><div><span aria-hidden="true">◇</span><b>Üyelik ve Ödemeler</b></div><button type="button" onclick="CC_MEMBERSHIP.showPlans()">Planlarımı Gör →</button></div>
-   <details class="ccx-password cc-safe-section" id="ccSafeGeneral"><summary>Hesap Ayarları</summary><div class="cc-safe-content"><p>Profil bilgilerini Profilimi Düzenle bölümünden güncelleyebilirsin. Hesap güvenliği için Şifre Değiştir bölümünü kullan.</p></div></details>
-   <details class="ccx-password cc-safe-section" id="ccSafePayments"><summary>Ödemelerim</summary><div class="cc-safe-content"><b>Henüz ödeme kaydı yok.</b><p>Ödeme altyapısı henüz aktif değil. İşlem geçmişi bağlantı kurulduğunda burada gösterilecek.</p><button type="button" onclick="CC_MEMBERSHIP.showPlans()">Üyelik paketlerini incele</button></div></details>
-   <details class="ccx-password cc-safe-section" id="ccSafeInvoices"><summary>Faturalarım</summary><div class="cc-safe-content"><b>Henüz fatura bulunmuyor.</b><p>Faturalandırma sistemi aktif olduğunda gerçek faturalar ve indirilebilir belgeler bu alanda listelenecek.</p></div></details>
-   <details class="ccx-password" id="ccSafePassword">
-    <summary>Şifre değiştir</summary>
-    <div class="ccx-fields">
-     <div class="ccx-field"><label>Yeni şifre</label><input id="ccxPass1" type="password" minlength="8" maxlength="128"></div>
-     <div class="ccx-field"><label>Yeni şifre tekrar</label><input id="ccxPass2" type="password" minlength="8" maxlength="128"></div>
-    </div>
-    <button class="ccx-primary" onclick="CCCommunity.changePassword()">Şifreyi Değiştir</button>
-   </details></section>
-   <div id="ccxPublicProfile" class="ccx-public-content"><div class="ccx-loading">Profil yükleniyor…</div></div>
+   <div class="ccx-user-page-bar cc-profile-toolbar"><button id="ccProfileBack" class="cc-profile-btn cc-profile-btn-secondary" type="button" onclick="CC_ACCOUNT_UI.back()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span id="ccProfileBackLabel">Geri dön</span></button><h2 id="ccProfilePageTitle">Profil</h2>
+<details id="ccProfileSettingsMenu" class="cc-profile-settings-menu" hidden><summary class="cc-profile-btn cc-profile-btn-secondary" aria-label="Profil ayarları" title="Ayarlar"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg><span>Ayarlar</span></summary><div class="cc-profile-settings-dropdown"><button type="button" onclick="CC_ACCOUNT_UI.open('general')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2.7v-.05A1.7 1.7 0 0 0 11.3 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.9 15a1.7 1.7 0 0 0-1.55-1H6v-2.7h.35A1.7 1.7 0 0 0 7.9 10.3a1.7 1.7 0 0 0-.34-1.88l-.06-.06L9.36 6.5l.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1-1.55V5H15v.35a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.55 1H21V14h-.05a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Hesap ayarları</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('membership')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Üyelik ve ödemeler</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('payments')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0V5a2 2 0 0 1 2-2h12"/><path d="M21 11h-5v4h5"/></svg><span>Ödemelerim</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('invoices')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg><span>Faturalarım</span></button><button type="button" onclick="CC_ACCOUNT_UI.open('password')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Şifre değiştir</span></button></div></details></div>
+<section id="ccProfileAccountPanel" class="cc-profile-account-panel" hidden aria-label="Hesap ayarları">
+ <nav class="cc-settings-nav" aria-label="Ayarlar bölümleri"><h3>Hesabım</h3><button type="button" class="cc-settings-nav-item" data-settings-section="general" onclick="CC_ACCOUNT_UI.open('general')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2.7v-.05A1.7 1.7 0 0 0 11.3 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.9 15a1.7 1.7 0 0 0-1.55-1H6v-2.7h.35A1.7 1.7 0 0 0 7.9 10.3a1.7 1.7 0 0 0-.34-1.88l-.06-.06L9.36 6.5l.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1-1.55V5H15v.35a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.55 1H21V14h-.05a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Hesap ayarları</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="membership" onclick="CC_ACCOUNT_UI.open('membership')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Üyelik ve ödemeler</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="payments" onclick="CC_ACCOUNT_UI.open('payments')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0V5a2 2 0 0 1 2-2h12"/><path d="M21 11h-5v4h5"/></svg><span>Ödemelerim</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="invoices" onclick="CC_ACCOUNT_UI.open('invoices')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg><span>Faturalarım</span></button><button type="button" class="cc-settings-nav-item" data-settings-section="password" onclick="CC_ACCOUNT_UI.open('password')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Şifre değiştir</span></button></nav>
+ <main class="cc-settings-main"><header class="cc-settings-heading"><h2 id="ccSettingsTitle" tabindex="-1">Hesap ayarları</h2><p id="ccSettingsDescription"></p></header>
+ <section id="ccSafeGeneral" class="cc-settings-content"><h3>Profil bilgileri</h3><p>Ad, biyografi, mesleki bilgiler ve profil fotoğraflarını profil düzenleme ekranından değiştirebilirsin.</p><button type="button" class="cc-profile-btn cc-profile-btn-primary" onclick="CC_ACCOUNT_UI.closeSettings();CCCommunity.openProfile()">Profilimi düzenle</button></section>
+ <section id="ccProfileMembershipSettings" class="cc-settings-content" hidden><h3>Üyelik planım</h3><p>Mevcut planını, token seçeneklerini ve üyelik avantajlarını görüntüle.</p><button type="button" class="cc-profile-btn cc-profile-btn-primary" onclick="CC_MEMBERSHIP.showPlans()">Planlarımı gör</button></section>
+ <section id="ccSafePayments" class="cc-settings-content" hidden><h3>Ödeme geçmişi</h3><p>Ödeme altyapısı henüz aktif değil. İşlem geçmişi bağlantı kurulduğunda burada gösterilecek.</p><button type="button" class="cc-profile-btn cc-profile-btn-secondary" onclick="CC_MEMBERSHIP.showPlans()">Üyelik paketlerini incele</button></section>
+ <section id="ccSafeInvoices" class="cc-settings-content" hidden><h3>Henüz fatura bulunmuyor</h3><p>Faturalandırma sistemi aktif olduğunda gerçek faturalar ve indirilebilir belgeler burada listelenecek.</p></section>
+ <section id="ccSafePassword" class="cc-settings-content" hidden><h3>Yeni şifre oluştur</h3><p>En az 8 karakterden oluşan bir şifre belirle.</p><div class="ccx-fields"><div class="ccx-field"><label for="ccxPass1">Yeni şifre</label><input id="ccxPass1" type="password" minlength="8" maxlength="128" autocomplete="new-password"></div><div class="ccx-field"><label for="ccxPass2">Yeni şifre tekrar</label><input id="ccxPass2" type="password" minlength="8" maxlength="128" autocomplete="new-password"></div></div><button class="cc-profile-btn cc-profile-btn-primary" type="button" onclick="CCCommunity.changePassword()">Şifreyi değiştir</button></section>
+ </main></section>
+ <div id="ccxPublicProfile" class="ccx-public-content"><div class="ccx-loading">Profil yükleniyor…</div></div>
   </section>
  </div>
 
- <style id="cc-profile-settings-menu-v1">
+ <style id="cc-profile-settings-menu-v2">
+#ccxUserProfilePage{--p-ink:#223b4e;--p-muted:#64798a;--p-line:#d8e4ec;--p-bg:#fff;--p-soft:#f3f7fa;--p-blue:#285b80;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#ccxUserProfilePage .cc-profile-toolbar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0;letter-spacing:normal;font-size:14px;font-weight:500}
+#ccxUserProfilePage .cc-profile-toolbar h2{font-size:20px;line-height:1.3;margin:0;font-weight:700;color:var(--p-ink)}
+#ccxUserProfilePage .cc-profile-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:8px;border:1px solid var(--p-line);font:600 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;cursor:pointer;text-decoration:none;white-space:normal;box-shadow:none;transition:background .15s,border-color .15s}
+#ccxUserProfilePage .cc-profile-btn-secondary{background:var(--p-bg);color:var(--p-blue)}
+#ccxUserProfilePage .cc-profile-btn-secondary:hover{background:var(--p-soft);border-color:#adc5d6}
+#ccxUserProfilePage .cc-profile-btn-primary,#ccxUserProfilePage .ccx-li-action .ccx-primary,#ccxUserProfilePage #ccxProfileSave{background:#285b80;color:#fff;border:1px solid #285b80}
+#ccxUserProfilePage .cc-profile-btn-primary:hover{background:#214c6c}
+#ccxUserProfilePage .ccx-li-action button,#ccxUserProfilePage #ccxProfileSave,#ccxUserProfilePage .ccx-inline-profile-editor .ccx-lite{min-height:38px;padding:8px 14px;border-radius:8px;font:600 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;box-shadow:none!important}
+#ccxUserProfilePage .ccx-li-title h3{font-weight:700;line-height:1.3}
+#ccxUserProfilePage .ccx-li-title p,#ccxUserProfilePage .cc-profile-headline{font-size:14px;line-height:1.5}
+#ccxUserProfilePage .ccx-inline-profile-editor label,#ccxUserProfilePage .ccx-inline-profile-editor input,#ccxUserProfilePage .ccx-inline-profile-editor textarea{font-size:14px;line-height:1.5}
 #ccProfileSettingsMenu[hidden],#ccProfileAccountPanel[hidden],#ccProfileAccountPanel [hidden]{display:none!important}
-#ccProfileSettingsMenu{margin-left:auto;position:relative;z-index:25;letter-spacing:normal}
-#ccProfileSettingsMenu>summary{display:flex;align-items:center;justify-content:center;list-style:none;width:42px;height:36px;font-size:27px;line-height:1;cursor:pointer;background:#fff;border:1px solid #d5e2ed;border-radius:9px;color:#315b79}
+#ccProfileSettingsMenu{margin-left:auto;position:relative;z-index:35;letter-spacing:normal}
+#ccProfileSettingsMenu>summary{list-style:none}
 #ccProfileSettingsMenu>summary::-webkit-details-marker{display:none}
-#ccProfileSettingsMenu .cc-profile-settings-dropdown{position:absolute;right:0;top:calc(100% + 6px);width:min(230px,80vw);padding:7px;border:1px solid #d9e5ed;background:white;border-radius:10px;box-shadow:0 8px 28px rgba(20,43,57,.15)}
-#ccProfileSettingsMenu .cc-profile-settings-dropdown strong{display:block;padding:8px 10px;font-size:12px;color:#6e8293}
-#ccProfileSettingsMenu .cc-profile-settings-dropdown button{display:block;width:100%;border:0;background:transparent;text-align:left;font-size:14px;font-weight:650;padding:10px;border-radius:6px;color:#294b63}
-#ccProfileSettingsMenu .cc-profile-settings-dropdown button:hover{background:#edf4f8}
-#ccProfileAccountPanel{margin-bottom:14px;padding:16px 20px;background:#fff;border:1px solid #dbe6ec;border-radius:12px;color:#243a4b}
-.cc-profile-account-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.cc-profile-account-heading h3{font-size:17px;margin:0}
-#ccProfileAccountPanel details{margin:0;border-top:1px solid #e2eaf0;padding:12px 0 0}
-#ccProfileAccountPanel summary{font-size:15px;font-weight:700;color:#315b79}
-#ccProfileAccountPanel .cc93-profile-shortcut{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #dbe6ec;border-radius:9px;padding:12px;background:#f5f8fa}
-#ccProfileAccountPanel .cc93-profile-shortcut button{border:1px solid #c7d9e6;border-radius:8px;padding:9px 13px;background:white;color:#315b79;font-weight:700;font-size:14px}
-#ccProfileAccountPanel .ccx-fields{max-width:480px}
-body.dark #ccProfileAccountPanel,body.dark #ccProfileSettingsMenu .cc-profile-settings-dropdown,body.dark #ccProfileSettingsMenu>summary{background:#152c40;border-color:#36556a;color:#d6e7f3}
-body.dark #ccProfileSettingsMenu .cc-profile-settings-dropdown button,body.dark #ccProfileAccountPanel summary{color:#c7dfef}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown{position:absolute;right:0;top:calc(100% + 6px);width:min(248px,85vw);padding:6px;background:var(--p-bg);border:1px solid var(--p-line);border-radius:10px;box-shadow:0 8px 26px rgba(20,43,57,.14)}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown button,#ccProfileAccountPanel .cc-settings-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;min-height:42px;background:transparent;border:1px solid transparent;border-radius:7px;text-align:left;color:var(--p-ink);font:550 14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown button svg,#ccProfileAccountPanel .cc-settings-nav-item svg{flex-shrink:0;color:var(--p-blue)}
+#ccProfileSettingsMenu .cc-profile-settings-dropdown button:hover,#ccProfileAccountPanel .cc-settings-nav-item:hover{background:var(--p-soft)}
+#ccxUserProfilePage.cc-settings-active #ccxPublicProfile{display:none!important}
+#ccxUserProfilePage.cc-settings-active #ccProfileSettingsMenu{display:none!important}
+#ccProfileAccountPanel{display:grid;grid-template-columns:minmax(190px,235px) minmax(0,1fr);gap:24px;align-items:start;padding:0;margin:0;color:var(--p-ink);min-height:400px}
+#ccProfileAccountPanel .cc-settings-nav{padding:12px;border:1px solid var(--p-line);background:var(--p-bg);border-radius:12px}
+#ccProfileAccountPanel .cc-settings-nav h3{font-size:15px;font-weight:700;margin:6px 10px 12px}
+#ccProfileAccountPanel .cc-settings-nav-item[aria-current="page"]{background:#e9f1f7;border-color:#c9deec;color:#234e70;font-weight:700}
+#ccProfileAccountPanel .cc-settings-main{min-width:0;padding:26px 28px 32px;background:var(--p-bg);border:1px solid var(--p-line);border-radius:12px;min-height:350px}
+#ccProfileAccountPanel .cc-settings-heading{padding-bottom:20px;border-bottom:1px solid var(--p-line);margin-bottom:22px}
+#ccProfileAccountPanel .cc-settings-heading h2{font-size:24px;font-weight:700;line-height:1.35;margin:0 0 8px;letter-spacing:0;color:var(--p-ink)}
+#ccProfileAccountPanel .cc-settings-heading p,#ccProfileAccountPanel .cc-settings-content p{font-size:14px;color:var(--p-muted);line-height:1.6;margin:0 0 16px}
+#ccProfileAccountPanel .cc-settings-heading p{margin:0}
+#ccProfileAccountPanel .cc-settings-content h3{font-size:17px;font-weight:650;line-height:1.4;margin:0 0 8px}
+#ccProfileAccountPanel .ccx-fields{max-width:480px;margin:18px 0}
+#ccProfileAccountPanel .ccx-field label{font-size:14px;font-weight:600}
+#ccProfileAccountPanel .ccx-field input{font-size:14px;min-height:42px;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-line);border-radius:8px}
+#ccxUserProfilePage button:focus-visible,#ccxUserProfilePage summary:focus-visible{outline:2px solid #568bb2;outline-offset:2px}
+body.dark #ccxUserProfilePage{--p-ink:#dce8f2;--p-muted:#a7bfce;--p-line:#345167;--p-bg:#142b3e;--p-soft:#203c52;--p-blue:#b8d8ed}
+body.dark #ccProfileAccountPanel .cc-settings-nav-item[aria-current="page"]{background:#25465e;border-color:#41657e;color:#dceaf5}
+@media(max-width:700px){#ccProfileAccountPanel{grid-template-columns:1fr;gap:12px}#ccProfileAccountPanel .cc-settings-nav{display:flex;overflow-x:auto;gap:5px;padding:7px}#ccProfileAccountPanel .cc-settings-nav h3{display:none}#ccProfileAccountPanel .cc-settings-nav-item{width:auto;flex-shrink:0;white-space:nowrap;font-size:13px;padding:9px 10px}#ccProfileAccountPanel .cc-settings-main{padding:20px 16px;min-height:300px}#ccProfileAccountPanel .cc-settings-heading h2{font-size:21px}#ccxUserProfilePage .cc-profile-toolbar h2{font-size:18px}#ccxUserProfilePage .cc-profile-toolbar{gap:9px}#ccxUserProfilePage .cc-profile-btn{padding:8px 10px}}
 </style>
  <div id="ccxProfileBackdrop" class="ccx-drawer-backdrop" onclick="if(event.target===this)CCCommunity.closeProfile()">
   <aside class="ccx-drawer" role="dialog" aria-modal="true" aria-label="Profilim">
@@ -7937,7 +7955,7 @@ window.CCCommunity=(()=>{
   let a=$('ccxPass1').value,b=$('ccxPass2').value;if(a.length<8){toast('Yeni şifre en az 8 karakter olmalı.','err');return}if(a!==b){toast('Yeni şifreler aynı değil.','err');return}
   try{let j=await profileApi('change_password',{password:a});$('ccxPass1').value='';$('ccxPass2').value='';toast(j.message||'Şifre güncellendi.','ok')}catch(e){toast(e.message||e,'err')}
  }
- document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('ccxOverlay')?.classList.contains('open'))return;if($('ccxNotifBackdrop')?.classList.contains('open'))closeNotifications();else if($('ccxConnectionsBackdrop')?.classList.contains('open'))closeConnections();else if($('ccxProfileBackdrop')?.classList.contains('open'))closeProfile();else if(!$('ccxUserProfilePage')?.hidden)closePublicProfile();else close()});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('ccxOverlay')?.classList.contains('open'))return;if($('ccxNotifBackdrop')?.classList.contains('open'))closeNotifications();else if($('ccxConnectionsBackdrop')?.classList.contains('open'))closeConnections();else if($('ccxProfileBackdrop')?.classList.contains('open'))closeProfile();else if($('ccxUserProfilePage')?.classList.contains('cc-settings-active'))window.CC_ACCOUNT_UI?.closeSettings?.();else if(!$('ccxUserProfilePage')?.hidden)closePublicProfile();else close()});
  window.addEventListener('resize',()=>{if($('ccxNotifBackdrop')?.classList.contains('open'))positionNotifications()});
  window.addEventListener('focus',()=>{if($('ccxOverlay')?.classList.contains('open'))refreshNotificationBadge()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ccxOverlay')?.classList.contains('open'))refreshNotificationBadge()});
@@ -10884,23 +10902,37 @@ window.CC_ACCOUNT_UI={
   try{window.CCCommunity?.setFeed?.('all')}catch(e){}
   const area=document.getElementById('ccxSocialLayout');if(area)area.scrollTop=0;
  },
+ back:function(){
+ const page=document.getElementById('ccxUserProfilePage');
+ if(page?.classList.contains('cc-settings-active'))this.closeSettings();
+ else window.CCCommunity?.closePublicProfile?.();
+ },
  closeSettings:function(){
- const panel=document.getElementById('ccProfileAccountPanel'),menu=document.getElementById('ccProfileSettingsMenu');
- if(panel){panel.hidden=true;panel.querySelectorAll('details').forEach(x=>x.open=false);panel.querySelectorAll('input[type=password]').forEach(x=>x.value='')}
+ const page=document.getElementById('ccxUserProfilePage'),panel=document.getElementById('ccProfileAccountPanel'),menu=document.getElementById('ccProfileSettingsMenu');
+ page?.classList.remove('cc-settings-active');
+ if(panel){panel.hidden=true;panel.querySelectorAll('input[type=password]').forEach(x=>x.value='')}
  if(menu)menu.open=false;
+ const title=document.getElementById('ccProfilePageTitle'),back=document.getElementById('ccProfileBackLabel');
+ if(title)title.textContent='Profil';if(back)back.textContent='Geri dön';
  },
  open:async function(section='general'){
  try{
  const c=window.CCCommunity,page=document.getElementById('ccxUserProfilePage'),menu=document.getElementById('ccProfileSettingsMenu');
  if(!page||page.hidden||!menu||menu.hidden)await c?.openMe?.();
- if(page?.hidden||menu?.hidden)return;
+ if(!page||page.hidden||!menu||menu.hidden)return;
  c?.closeProfile?.();menu.open=false;
  const panel=document.getElementById('ccProfileAccountPanel');if(!panel)return;
- const ids={general:'ccSafeGeneral',membership:'ccProfileMembershipSettings',payments:'ccSafePayments',invoices:'ccSafeInvoices',password:'ccSafePassword'},id=ids[section]||ids.general;
- panel.hidden=false;panel.querySelectorAll('details').forEach(x=>x.open=x.id===id);
+ const sections={"general":{"title":"Hesap ayarları","description":"Hesap bilgilerini ve profil tercihlerini yönet.","id":"ccSafeGeneral"},"membership":{"title":"Üyelik ve ödemeler","description":"Üyelik planını ve paket seçeneklerini incele.","id":"ccProfileMembershipSettings"},"payments":{"title":"Ödemelerim","description":"Ödeme kayıtlarını ve işlem geçmişini incele.","id":"ccSafePayments"},"invoices":{"title":"Faturalarım","description":"Fatura ve belgelere eriş.","id":"ccSafeInvoices"},"password":{"title":"Şifre değiştir","description":"Hesabının güvenliğini yönet.","id":"ccSafePassword"}};
+ const key=Object.prototype.hasOwnProperty.call(sections,section)?section:'general',meta=sections[key];
+ panel.querySelectorAll('.cc-settings-content').forEach(x=>x.hidden=x.id!==meta.id);
+ panel.querySelectorAll('[data-settings-section]').forEach(x=>{if(x.dataset.settingsSection===key)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  panel.querySelectorAll('input[type=password]').forEach(x=>x.value='');
- panel.querySelectorAll(':scope > details,:scope > .cc93-profile-shortcut').forEach(x=>x.hidden=x.id!==id);
- panel.scrollIntoView({block:'start',behavior:'smooth'});
+ document.getElementById('ccSettingsTitle').textContent=meta.title;
+ document.getElementById('ccSettingsDescription').textContent=meta.description;
+ document.getElementById('ccProfilePageTitle').textContent='Ayarlar';
+ document.getElementById('ccProfileBackLabel').textContent='Profilime dön';
+ page.classList.add('cc-settings-active');panel.hidden=false;page.scrollTop=0;
+ document.getElementById('ccSettingsTitle').focus({preventScroll:true});
  }catch(e){console.warn('Profil ayarları:',e)}
  }
 };
