@@ -41,6 +41,29 @@ function installStyles(){
   const s=document.createElement('style');
   s.id='ccGimUi20261129Style';
   s.textContent=`
+  /* Job details: keep long content inside the viewport, independent of page scroll. */
+  #ccjobsDetailModal:not([hidden]){
+    position:fixed!important;inset:0!important;box-sizing:border-box!important;
+    max-height:100vh!important;max-height:100dvh!important;
+    overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+    align-items:flex-start!important;justify-content:center!important;
+    padding:12px!important;-webkit-overflow-scrolling:touch;
+  }
+  #ccjobsDetailModal:not([hidden]) > :first-child{
+    box-sizing:border-box!important;min-height:0!important;height:auto!important;
+    max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    flex-shrink:0!important;margin-block:auto!important;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    touch-action:pan-y!important;
+  }
+  @media(max-width:600px){
+    #ccjobsDetailModal:not([hidden]){padding:6px!important}
+    #ccjobsDetailModal:not([hidden]) > :first-child{
+      max-height:calc(100vh - 12px)!important;max-height:calc(100dvh - 12px)!important;
+      max-width:100%!important;
+    }
+  }
   /* Hide the legacy GIM presentation before asynchronous metadata decoration. */
   #ccxOverlay #ccxFeed article.ccx-post:not(.cc-gim-request-card):has(.ccx-question-ribbon){visibility:hidden!important}
   #ccxOverlay #ccxFeed article.ccx-post .ccx-question-ribbon{display:none!important}
